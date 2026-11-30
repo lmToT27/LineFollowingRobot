@@ -5,7 +5,7 @@
 #include "Follower.h"
 #include "LineSensors.h"
 
-DipSwitch lineSwitch(DIP_PINS[0]), motorSwitch(DIP_PINS[1]), tofSwitch(DIP_PINS[3]);
+DipSwitch lineSwitch(LINE_SWITCH_PIN), motorSwitch(MOTOR_SWITCH_PIN);
 enum class LineMode { Off, Calibrating, Ready, Failed };
 LineMode lineMode = LineMode::Off;
 uint32_t calibrationStartedMs;
@@ -16,7 +16,6 @@ void setup() {
   beginDrive();
   lineSwitch.begin();
   motorSwitch.begin();
-  tofSwitch.begin();
   beginTofCheck();
   pinMode(CALIBRATION_LED_PIN, OUTPUT);
   digitalWrite(CALIBRATION_LED_PIN, HIGH);
@@ -30,14 +29,14 @@ void loop() {
   const uint32_t elapsed = now - lastUpdate;
   if (elapsed < CONTROL_PERIOD_US) return;
   lastUpdate = now;
+
   const uint32_t ms = millis();
   const bool lineOn = lineSwitch.update(ms);
   const bool motorOn = motorSwitch.update(ms);
   motorOffSeen |= motorSwitch.offConfirmed(ms);
-  const bool tofOn = tofSwitch.update(ms);
-
-  const bool motorAllowed = motorOffSeen && motorOn && digitalRead(DIP_PINS[1]) == LOW;
+  const bool motorAllowed = motorOffSeen && motorOn && digitalRead(MOTOR_SWITCH_PIN) == LOW;
   if (!motorAllowed) setDriveEnabled(false);
+
   if (lineOn && lineMode == LineMode::Off) {
     setDriveEnabled(false);
     startLineCalibration();
@@ -49,21 +48,24 @@ void loop() {
   if (lineMode == LineMode::Calibrating && stepLineCalibration()) {
     lineMode = lineCalibrationValid() ? LineMode::Ready : LineMode::Failed;
   }
+
   const bool ledOn = lineMode == LineMode::Ready ||
                      (lineMode == LineMode::Calibrating &&
-                      ((ms - calibrationStartedMs) / 250) % 2 == 0);
+                      ((ms - calibrationStartedMs) / 250) % 2 == 0) ||
+                     (lineMode == LineMode::Failed &&
+                      ((ms - calibrationStartedMs) / 100) % 2 == 0);
   digitalWrite(CALIBRATION_LED_PIN, ledOn ? LOW : HIGH);
 
-  updateTofCheck(tofOn);
+  const bool run = motorAllowed && lineMode == LineMode::Ready;
+  updateTofCheck(!run);
 
-  const bool run = motorAllowed && digitalRead(DIP_PINS[1]) == LOW &&
-                   lineMode == LineMode::Ready;
   setDriveEnabled(run);
   if (run) {
     if (tofShouldPauseDrive()) {
+      notifyFollowerPaused();
       applyDrive({0, 0});
     } else {
-      followerTimeUs += elapsed;
+      followerTimeUs += min(elapsed, CONTROL_PERIOD_US * 2);
       applyDrive(updateFollower(readLine(), followerTimeUs));
     }
   } else {

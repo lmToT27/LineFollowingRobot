@@ -8,7 +8,7 @@ constexpr uint32_t FRAME_PERIOD_MS = 30;
 constexpr uint32_t FRAME_TIMEOUT_MS = 200;
 constexpr uint32_t RETRY_MS = 1000;
 constexpr uint32_t POLL_MS = 5;
-bool enabledPreviously = false;
+bool attemptedConnection = false;
 bool ranging = false;
 uint32_t lastAttempt;
 uint32_t lastPoll;
@@ -19,7 +19,7 @@ int clearFrames;
 void updateObstacle(uint16_t distance, VL53L1X::RangeStatus status) {
   const int clearance = int(distance) - SENSOR_SETBACK_MM;
   const bool hasDistance = distance > 0 && (status == VL53L1X::RangeValid ||
-                          status == VL53L1X::RangeValidNoWrapCheckFail);
+                           status == VL53L1X::RangeValidNoWrapCheckFail);
   const int brakeAt = OBSTACLE_STOP_MM + OBSTACLE_BRAKE_MARGIN_MM;
   if (status == VL53L1X::RangeValidMinRangeClipped ||
       (hasDistance && clearance <= brakeAt)) {
@@ -27,9 +27,14 @@ void updateObstacle(uint16_t distance, VL53L1X::RangeStatus status) {
     clearFrames = 0;
     return;
   }
-  const bool clear = !hasDistance || clearance >= OBSTACLE_RESUME_MM;
-  if (!clear) clearFrames = 0;
-  else if (obstacle && ++clearFrames >= OBSTACLE_CLEAR_FRAMES) {
+
+  // Only clear on confirmed open distance or SignalFail (no target in range);
+  // close-range/noisy error frames must not release the brake.
+  const bool clear = (hasDistance && clearance >= OBSTACLE_RESUME_MM) ||
+                     status == VL53L1X::SignalFail;
+  if (!clear) {
+    clearFrames = 0;
+  } else if (obstacle && ++clearFrames >= OBSTACLE_CLEAR_FRAMES) {
     obstacle = false;
     clearFrames = 0;
   }
@@ -41,21 +46,12 @@ void beginTofCheck() {
   digitalWrite(TOF_STATUS_PIN, LOW);
 }
 
-void updateTofCheck(bool enabled) {
-  if (!enabled) {
-    if (!enabledPreviously) return;
-    if (ranging && !rangeBus.failed) tof.stopContinuous();
-    enabledPreviously = ranging = false;
-    obstacle = false;
-    clearFrames = 0;
-    digitalWrite(TOF_STATUS_PIN, LOW);
-    return;
-  }
-
+void updateTofCheck(bool allowInit) {
   const uint32_t now = millis();
   if (!ranging) {
-    if (enabledPreviously && now - lastAttempt < RETRY_MS) return;
-    enabledPreviously = true;
+    if (!allowInit) return;
+    if (attemptedConnection && now - lastAttempt < RETRY_MS) return;
+    attemptedConnection = true;
     rangeBus.begin();
     tof.setBus(&rangeBus);
     tof.setTimeout(100);
@@ -84,6 +80,7 @@ void updateTofCheck(bool enabled) {
     ranging = false;
     obstacle = false;
     clearFrames = 0;
+    lastAttempt = now;
     digitalWrite(TOF_STATUS_PIN, LOW);
   }
 }

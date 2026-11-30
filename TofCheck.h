@@ -1,5 +1,5 @@
 #pragma once
 
 void beginTofCheck();
-void updateTofCheck(bool enabled);
+void updateTofCheck(bool allowInit);
 bool tofShouldPauseDrive();

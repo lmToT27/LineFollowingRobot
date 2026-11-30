@@ -4,7 +4,7 @@ RangeBus rangeBus;
 namespace {
 constexpr int SDA_PIN = PB5;
 constexpr int SCL_PIN = PB6;
-void settle() { delayMicroseconds(4); }
+void settle() { delayMicroseconds(2); }
 bool raiseClock() {
   digitalWrite(SCL_PIN, HIGH);
   const uint32_t start = micros();
@@ -20,6 +20,18 @@ void RangeBus::begin() {
   pinMode(SCL_PIN, OUTPUT_OPEN_DRAIN);
   digitalWrite(SDA_PIN, HIGH);
   digitalWrite(SCL_PIN, HIGH);
+  settle();
+
+  // Release a slave left holding SDA low across an MCU reset.
+  if (!digitalRead(SDA_PIN)) {
+    for (int i = 0; i < 9 && !digitalRead(SDA_PIN); ++i) {
+      digitalWrite(SCL_PIN, LOW);
+      settle();
+      if (!raiseClock()) break;
+      settle();
+    }
+    stop();
+  }
   failed = false;
 }
 

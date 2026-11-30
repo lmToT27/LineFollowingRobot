@@ -7,8 +7,10 @@ struct Motor {
   bool inverted;
   int applied;
 };
-Motor left = {PA8, PB12, PB15, false, 0};
-Motor right = {PA9, PB14, PB13, false, 0};
+Motor left = {LEFT_MOTOR_PWM_PIN, LEFT_MOTOR_IN1_PIN, LEFT_MOTOR_IN2_PIN,
+              INVERT_LEFT_MOTOR, 0};
+Motor right = {RIGHT_MOTOR_PWM_PIN, RIGHT_MOTOR_IN1_PIN, RIGHT_MOTOR_IN2_PIN,
+               INVERT_RIGHT_MOTOR, 0};
 bool driveEnabled;
 
 void writeMotor(Motor &motor, int cmd) {
@@ -29,6 +31,7 @@ void applyMotor(Motor &motor, int target) {
 }
 
 void beginDrive() {
+  analogWriteFrequency(MOTOR_PWM_FREQ_HZ);
   pinMode(STANDBY_PIN, OUTPUT);
   digitalWrite(STANDBY_PIN, LOW);
   Motor *motors[] = {&left, &right};
@@ -59,4 +62,3 @@ void applyDrive(WheelCommand target) {
   applyMotor(left, target.left);
   applyMotor(right, target.right);
 }
-

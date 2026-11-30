@@ -5,6 +5,7 @@ struct LineReading {
   float peak;
   int first;
   int last;
+  int clusterCount;
   bool outerLeft;
   bool outerRight;
 };

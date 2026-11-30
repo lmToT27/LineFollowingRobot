@@ -32,7 +32,7 @@ bool stepLineCalibration() {
 }
 
 LineReading readLine() {
-  LineReading best = {0, 0, -1, -1, false, false};
+  LineReading best = {0, 0, -1, -1, 0, false, false};
   bool bestCentral = false;
   float bestMass = 0, mass = 0, moment = 0, peak = 0;
   int first = 0;
@@ -59,20 +59,21 @@ LineReading readLine() {
     const int last = i - 1;
     const bool central = first <= 4 && last >= 3;
     // Prefer the central cluster so a separate edge mark cannot steer the car.
-    if (peak >= LINE_PEAK && ((central && !bestCentral) ||
-                              (central == bestCentral && mass > bestMass))) {
-      best.position = moment / mass;
-      best.peak = peak;
-      best.first = first;
-      best.last = last;
-      bestCentral = central;
-      bestMass = mass;
+    if (peak >= LINE_PEAK) {
+      ++best.clusterCount;
+      if ((central && !bestCentral) || (central == bestCentral && mass > bestMass)) {
+        best.position = moment / mass;
+        best.peak = peak;
+        best.first = first;
+        best.last = last;
+        bestCentral = central;
+        bestMass = mass;
+      }
     }
     mass = moment = peak = 0;
   }
   return best;
 }
-
 
 bool lineCalibrationValid() {
   for (float scale : inverseSpan) {
