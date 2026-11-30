@@ -1,0 +1,15 @@
+#pragma once
+
+struct LineReading {
+  float position;  // Negative on the left, positive on the right.
+  float peak;
+  int first;
+  int last;
+  bool outerLeft;
+  bool outerRight;
+};
+
+void startLineCalibration();
+bool stepLineCalibration();
+LineReading readLine();
+bool lineCalibrationValid();
