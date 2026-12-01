@@ -1,5 +1,6 @@
 #include "Config.h"
 #include "Drive.h"
+#include "Kinematics.h"
 
 namespace {
 struct Motor {
@@ -21,11 +22,14 @@ void writeMotor(Motor &motor, int cmd) {
   motor.applied = cmd;
 }
 
-void applyMotor(Motor &motor, int target) {
+void applyMotor(Motor &motor, int target, uint32_t elapsedUs) {
   target = constrain(target, -MAX_PWM, MAX_PWM);
   // Ramp through zero before changing direction.
   if (target * motor.applied < 0) target = 0;
-  const int delta = constrain(target - motor.applied, -PWM_STEP, PWM_STEP);
+  const int step = abs(target) < abs(motor.applied) ? PWM_BRAKE_STEP : PWM_ACCEL_STEP;
+  const uint32_t dt = constrain(elapsedUs, 1U, CONTROL_PERIOD_US * 4U);
+  const int limit = max(1, int(uint32_t(step) * dt / CONTROL_PERIOD_US));
+  const int delta = constrain(target - motor.applied, -limit, limit);
   if (delta) writeMotor(motor, motor.applied + delta);
 }
 }
@@ -52,13 +56,24 @@ void setDriveEnabled(bool enabled) {
   driveEnabled = enabled;
 }
 
-void applyDrive(WheelCommand target) {
+void applyDrive(WheelCommand target, uint32_t elapsedUs) {
   if (!driveEnabled) return;
   if (target.left == 0 && target.right == 0) {
     if (left.applied) writeMotor(left, 0);
     if (right.applied) writeMotor(right, 0);
     return;
   }
-  applyMotor(left, target.left);
-  applyMotor(right, target.right);
+  applyMotor(left, target.left, elapsedUs);
+  applyMotor(right, target.right, elapsedUs);
+}
+
+float estimateDriveTravelMm(uint32_t elapsedUs) {
+  if (!driveEnabled) return 0.0f;
+  // The previous PWM remained applied for the entire interval, including jitter.
+  const float dt = float(elapsedUs) * 1e-6f;
+  return 0.5f * float(left.applied + right.applied) * kinematics::speedPerPwm() * dt;
+}
+
+WheelCommand appliedDrive() {
+  return {left.applied, right.applied};
 }

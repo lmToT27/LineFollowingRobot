@@ -14,3 +14,8 @@ void startLineCalibration();
 bool stepLineCalibration();
 LineReading readLine();
 bool lineCalibrationValid();
+struct LineSensorDiagnostic {
+  int raw, minimum, maximum;
+  float strength;
+};
+LineSensorDiagnostic lineSensorDiagnostic(int index);

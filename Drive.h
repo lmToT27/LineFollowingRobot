@@ -8,4 +8,7 @@ struct WheelCommand {
 
 void beginDrive();
 void setDriveEnabled(bool enabled);
-void applyDrive(WheelCommand target);
+void applyDrive(WheelCommand target, uint32_t elapsedUs);
+// Estimated signed axle travel over the preceding interval, using applied PWM.
+float estimateDriveTravelMm(uint32_t elapsedUs);
+WheelCommand appliedDrive();
