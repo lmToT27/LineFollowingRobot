@@ -4,12 +4,16 @@
 #include "Drive.h"
 #include "Follower.h"
 #include "LineSensors.h"
+#include "RunTrace.h"
 
 DipSwitch lineSwitch(LINE_SWITCH_PIN), motorSwitch(MOTOR_SWITCH_PIN);
 enum class LineMode { Off, Calibrating, Ready, Failed };
 LineMode lineMode = LineMode::Off;
 uint32_t calibrationStartedMs;
 uint32_t followerTimeUs;
+uint32_t lastDriveTickUs;
+bool followerRunning;
+bool previousRun;
 bool motorOffSeen;
 
 void setup() {
@@ -21,6 +25,7 @@ void setup() {
   digitalWrite(CALIBRATION_LED_PIN, HIGH);
   analogReadResolution(12);
   analogWriteResolution(8);
+  beginRunTrace();
 }
 
 void loop() {
@@ -57,18 +62,29 @@ void loop() {
   digitalWrite(CALIBRATION_LED_PIN, ledOn ? LOW : HIGH);
 
   const bool run = motorAllowed && lineMode == LineMode::Ready;
+  if (run && !previousRun) resetRunTrace();
+  previousRun = run;
   updateTofCheck(!run);
 
   setDriveEnabled(run);
+  const bool follow = run && !tofShouldPauseDrive();
+  LineReading line{};
+  if (follow) line = readLine();
+  const uint32_t tickUs = micros();
+  // The previous command was applied for this whole interval, even on a late tick.
+  if (followerRunning) followerTimeUs += tickUs - lastDriveTickUs;
+  lastDriveTickUs = tickUs;
+  followerRunning = follow;
   if (run) {
-    if (tofShouldPauseDrive()) {
+    if (!follow) {
       notifyFollowerPaused();
       applyDrive({0, 0});
     } else {
-      followerTimeUs += min(elapsed, CONTROL_PERIOD_US * 2);
-      applyDrive(updateFollower(readLine(), followerTimeUs));
+      const WheelCommand applied = applyDrive(updateFollower(line, followerTimeUs));
+      recordRunSample(tickUs, followerTimeUs, line, applied);
     }
   } else {
     resetFollower();
+    if (!motorAllowed) pollRunTrace();
   }
 }

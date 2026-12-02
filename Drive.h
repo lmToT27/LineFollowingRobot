@@ -8,4 +8,4 @@ struct WheelCommand {
 
 void beginDrive();
 void setDriveEnabled(bool enabled);
-void applyDrive(WheelCommand target);
+WheelCommand applyDrive(WheelCommand target);

@@ -3,7 +3,7 @@
 #include <math.h>
 
 namespace {
-enum class Mode { Wait, Follow, CheckAhead, CoastLost, Turn };
+using Mode = FollowMode;
 
 struct FollowState {
   Mode mode;
@@ -14,6 +14,7 @@ struct FollowState {
   int aheadSamples;
   int turnSide;
   int turnSamples;
+  int splitSamples;
   int rememberedTurn;
   int lastLineSide;
   float lastAbsError;
@@ -22,17 +23,19 @@ struct FollowState {
   float integral;
   float curveSeverity;
   bool steeringActive;
-  bool advanceAllowed;
-  bool branchCooldown;
+  bool departedCenter;
+  int suppressedTurnDir;
   bool hasSeenBothEdges;
 };
 
 FollowState state{};
+int cruisePwm = STRAIGHT_PWM;
 
 WheelCommand track(float error, bool capCornerSpeed, uint32_t now) {
   const float absError = fabsf(error);
+  const float previousAbsError = state.steeringActive ? fabsf(state.filteredError) : 0.0f;
   const float instantSeverity = constrain(
-      (max(absError, fabsf(state.filteredError)) - CURVE_START_ERROR) /
+      (max(absError, previousAbsError) - CURVE_START_ERROR) /
           (CURVE_FULL_ERROR - CURVE_START_ERROR),
       0.0f, 1.0f);
 
@@ -72,8 +75,8 @@ WheelCommand track(float error, bool capCornerSpeed, uint32_t now) {
                      KI_GAIN * state.integral +
                      kd * state.filteredRate;
 
-  const float adaptiveBase = float(STRAIGHT_PWM) -
-                             float(STRAIGHT_PWM - CORNER_PWM) * state.curveSeverity;
+  const float adaptiveBase = float(cruisePwm) -
+                             float(cruisePwm - CORNER_PWM) * state.curveSeverity;
   const float base = capCornerSpeed ? min(adaptiveBase, float(CORNER_PWM)) : adaptiveBase;
 
   const float reverseFrac = constrain(
@@ -81,16 +84,23 @@ WheelCommand track(float error, bool capCornerSpeed, uint32_t now) {
       0.0f, 1.0f);
   const float minWheel = -reverseFrac * float(MAX_REVERSE_STEER_PWM);
 
-  const float left = constrain(base + turn, minWheel, float(MAX_PWM));
-  const float right = constrain(base - turn, minWheel, float(MAX_PWM));
+  // Give up forward PWM first when the outside wheel reaches its limit.
+  // Keep the same steering differential until the inside wheel also saturates.
+  const float halfRange = (float(MAX_PWM) - minWheel) * 0.5f;
+  const float steering = constrain(turn, -halfRange, halfRange);
+  const float magnitude = fabsf(steering);
+  const float limitedBase = constrain(base, minWheel + magnitude, float(MAX_PWM) - magnitude);
+  const float left = limitedBase + steering;
+  const float right = limitedBase - steering;
   return {int(lroundf(left)), int(lroundf(right))};
 }
 
-void enterTurn(int dir, uint32_t now) {
+void enterTurn(int dir, uint32_t now, bool departedCenter) {
   state.rememberedTurn = dir;
   state.mode = Mode::Turn;
   state.modeStarted = now;
   state.centeredSamples = 0;
+  state.departedCenter = departedCenter;
   state.steeringActive = false;
 }
 }
@@ -105,10 +115,15 @@ WheelCommand updateFollower(LineReading line, uint32_t now) {
                         line.last >= 3 && line.last <= 5 &&
                         absError <= CENTER_ERROR_LIMIT;
   const bool clearCenter = centered && !line.outerLeft && !line.outerRight;
+  const bool middlePairActive = (line.activeMask & 0x18) != 0;
   const bool oneEdge = hasLine && (line.outerLeft != line.outerRight);
   const bool bothEdges = hasLine && line.outerLeft && line.outerRight;
+  const bool wideBar = bothEdges && line.clusterCount == 1;
+  const bool mergedMark = middlePairActive && line.clusterCount == 1 &&
+                          (wideBar || (oneEdge && width >= CORNER_WIDTH_MIN));
+  const int preferredDir = INVERT_STEERING ? -PREFERRED_BRANCH_SIDE : PREFERRED_BRANCH_SIDE;
 
-  if (bothEdges) {
+  if (wideBar) {
     state.hasSeenBothEdges = true;
     state.lastBothEdgesAt = now;
     state.lastLineSide = 0;
@@ -117,6 +132,8 @@ WheelCommand updateFollower(LineReading line, uint32_t now) {
     if (oneEdge) {
       state.lastLineSide = line.outerRight ? 1 : -1;
       if (INVERT_STEERING) state.lastLineSide = -state.lastLineSide;
+    } else if (error == 0.0f) {
+      state.lastLineSide = 0;
     } else if (absError >= 0.05f) {
       state.lastLineSide = error > 0.0f ? 1 : -1;
     }
@@ -128,14 +145,37 @@ WheelCommand updateFollower(LineReading line, uint32_t now) {
     state.modeStarted = now;
   }
 
-  const bool cornerSignature =
-      oneEdge && (width >= CORNER_WIDTH_MIN || (line.clusterCount >= 2 && centered));
-  if (!cornerSignature) state.branchCooldown = false;
+  // Follow a visibly separate arm directly. Confirm it before abandoning the
+  // current cluster, so one stray edge sample cannot select a branch.
+  if ((state.mode == Mode::Follow || state.mode == Mode::CheckAhead) && line.clusterCount >= 2) {
+    if (state.splitSamples < CORNER_CONFIRM_SAMPLES) {
+      ++state.splitSamples;
+      if (state.splitSamples == CORNER_CONFIRM_SAMPLES) state.steeringActive = false;
+    }
+    if (state.splitSamples >= CORNER_CONFIRM_SAMPLES) {
+      const float branchError = INVERT_STEERING ? -line.preferredBranchPosition
+                                               : line.preferredBranchPosition;
+      state.mode = Mode::Follow;
+      state.hasSeenBothEdges = false;
+      state.suppressedTurnDir = preferredDir;
+      state.turnSamples = 0;
+      state.lastLineSide = (branchError > 0) - (branchError < 0);
+      state.lastAbsError = fabsf(branchError);
+      return track(branchError, true, now);
+    }
+  } else {
+    state.splitSamples = 0;
+  }
 
+  const bool cornerSignature = wideBar ||
+      (oneEdge && (width >= CORNER_WIDTH_MIN || (line.clusterCount >= 2 && centered)));
   int turnSide = 0;
-  if (cornerSignature && !state.branchCooldown) {
-    turnSide = line.outerRight ? 1 : -1;
+  if (cornerSignature) {
+    turnSide = wideBar ? PREFERRED_BRANCH_SIDE : (line.outerRight ? 1 : -1);
     if (INVERT_STEERING) turnSide = -turnSide;
+    if (turnSide == state.suppressedTurnDir) turnSide = 0;
+  } else {
+    state.suppressedTurnDir = 0;
   }
   if (turnSide == 0 || turnSide != state.turnSide) state.turnSamples = 0;
   state.turnSide = turnSide;
@@ -153,7 +193,6 @@ WheelCommand updateFollower(LineReading line, uint32_t now) {
       state.centeredSamples = 0;
       state.aheadSamples = 0;
       state.turnSamples = 0;
-      state.advanceAllowed = true;
       state.steeringActive = false;
     }
   }
@@ -174,41 +213,32 @@ WheelCommand updateFollower(LineReading line, uint32_t now) {
         return {CORNER_PWM + bias, CORNER_PWM - bias};
       }
 
-      if (recentBothEdges) {
-        const int dir = state.lastLineSide != 0 ? state.lastLineSide : DEFAULT_T_TURN_DIR;
-        enterTurn(dir, now);
-      } else if (state.lastLineSide != 0) {
-        enterTurn(state.lastLineSide, now);
-      } else {
-        resetFollower();
-        return {0, 0};
-      }
+      // At the end of a straight spur the last centered sample has no side.
+      // Search for the return line; Turn already bounds the search duration.
+      const int dir = !recentBothEdges && state.lastLineSide ? state.lastLineSide : preferredDir;
+      enterTurn(dir, now, true);
     }
   }
 
   if (state.mode == Mode::CheckAhead) {
-    const bool lineAhead = hasLine && line.first <= 4 && line.last >= 3 &&
-                           absError <= CENTER_ERROR_LIMIT;
+    const bool lineAhead = mergedMark || (hasLine && line.first <= 4 && line.last >= 3 &&
+                                          absError <= CENTER_ERROR_LIMIT);
     if (clearCenter) state.aheadSamples = max(state.aheadSamples, 0) + 1;
     else if (!lineAhead) state.aheadSamples = min(state.aheadSamples, 0) - 1;
     else state.aheadSamples = 0;
 
-    if (state.aheadSamples >= CORNER_CONFIRM_SAMPLES) {
-      state.mode = Mode::Follow;
-      state.branchCooldown = true;
-    } else if (state.aheadSamples <= -CORNER_CONFIRM_SAMPLES) {
-      enterTurn(state.rememberedTurn, now);
-    } else if (now - state.modeStarted >= TURN_ADVANCE_LIMIT_US) {
-      // Exit cleanly on timeout so persistent wide/branched marks never deadlock.
-      if (lineAhead) {
+    const bool confirmedAhead = state.aheadSamples >= CORNER_CONFIRM_SAMPLES;
+    const bool confirmedLoss = state.aheadSamples <= -CORNER_CONFIRM_SAMPLES;
+    if (confirmedAhead || confirmedLoss || now - state.modeStarted >= TURN_ADVANCE_LIMIT_US) {
+      if (lineAhead && state.rememberedTurn != preferredDir) {
         state.mode = Mode::Follow;
-        state.branchCooldown = true;
+        state.suppressedTurnDir = state.rememberedTurn;
       } else {
-        enterTurn(state.rememberedTurn, now);
+        enterTurn(state.rememberedTurn, now, !middlePairActive);
       }
     } else {
-      if (!lineAhead) state.advanceAllowed = false;
-      if (state.advanceAllowed) return track(error, true, now);
+      if (lineAhead) return track(mergedMark ? 0.0f : error, true, now);
+      state.steeringActive = false;
       return {0, 0};
     }
   }
@@ -218,12 +248,16 @@ WheelCommand updateFollower(LineReading line, uint32_t now) {
       resetFollower();
       return {0, 0};
     }
-    state.centeredSamples = clearCenter ? state.centeredSamples + 1 : 0;
-    if (clearCenter) {
+    // A straight continuation may still be under the middle pair when a
+    // branch is selected. It cannot count as reacquiring the new arm.
+    if (!middlePairActive) state.departedCenter = true;
+    const bool caught = state.departedCenter && middlePairActive && clearCenter;
+    state.centeredSamples = caught ? state.centeredSamples + 1 : 0;
+    if (caught) {
       if (state.centeredSamples < CORNER_CENTER_SAMPLES) return {0, 0};
       state.mode = Mode::Follow;
       state.steeringActive = false;
-      state.branchCooldown = true;
+      state.suppressedTurnDir = state.rememberedTurn;
     } else {
       const int mag = (hasLine && absError <= 0.45f)
                           ? CORNER_PIVOT_CATCH_PWM
@@ -234,12 +268,26 @@ WheelCommand updateFollower(LineReading line, uint32_t now) {
   }
 
   // In Follow mode: hold straight and slow down across wide T/crossroad bars.
-  const float followError = bothEdges ? 0.0f : error;
-  return track(followError, bothEdges, now);
+  const bool ambiguousCenter = mergedMark || bothEdges;
+  return track(ambiguousCenter ? 0.0f : error, ambiguousCenter, now);
 }
 
 void notifyFollowerPaused() {
   state.steeringActive = false;
+}
+
+FollowMode followerMode() {
+  return state.mode;
+}
+
+int straightPwm() {
+  return cruisePwm;
+}
+
+bool setStraightPwm(int pwm) {
+  if (pwm < CORNER_PWM || pwm > MAX_PWM) return false;
+  cruisePwm = pwm;
+  return true;
 }
 
 void resetFollower() {

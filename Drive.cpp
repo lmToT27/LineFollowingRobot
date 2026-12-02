@@ -21,11 +21,19 @@ void writeMotor(Motor &motor, int cmd) {
   motor.applied = cmd;
 }
 
-void applyMotor(Motor &motor, int target) {
+int motorDelta(const Motor &motor, int target) {
   target = constrain(target, -MAX_PWM, MAX_PWM);
   // Ramp through zero before changing direction.
   if (target * motor.applied < 0) target = 0;
-  const int delta = constrain(target - motor.applied, -PWM_STEP, PWM_STEP);
+  return target - motor.applied;
+}
+
+void applyMotor(Motor &motor, int delta, int largestDelta) {
+  // Advance both wheels by the same fraction of their requested change.
+  if (largestDelta > PWM_STEP) {
+    const int rounded = (abs(delta) * PWM_STEP + largestDelta / 2) / largestDelta;
+    delta = delta < 0 ? -rounded : rounded;
+  }
   if (delta) writeMotor(motor, motor.applied + delta);
 }
 }
@@ -52,13 +60,17 @@ void setDriveEnabled(bool enabled) {
   driveEnabled = enabled;
 }
 
-void applyDrive(WheelCommand target) {
-  if (!driveEnabled) return;
+WheelCommand applyDrive(WheelCommand target) {
+  if (!driveEnabled) return {0, 0};
   if (target.left == 0 && target.right == 0) {
     if (left.applied) writeMotor(left, 0);
     if (right.applied) writeMotor(right, 0);
-    return;
+    return {0, 0};
   }
-  applyMotor(left, target.left);
-  applyMotor(right, target.right);
+  const int leftDelta = motorDelta(left, target.left);
+  const int rightDelta = motorDelta(right, target.right);
+  const int largestDelta = max(abs(leftDelta), abs(rightDelta));
+  applyMotor(left, leftDelta, largestDelta);
+  applyMotor(right, rightDelta, largestDelta);
+  return {left.applied, right.applied};
 }

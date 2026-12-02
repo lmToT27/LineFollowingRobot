@@ -32,7 +32,8 @@ constexpr int MIN_SENSOR_SPAN = 200;
 constexpr float CLUSTER_FLOOR = 0.45f;
 constexpr float LINE_PEAK = 0.55f;
 
-// Limit average drive voltage for 6 V motors on a fully charged 2S pack (8.4 V).
+// Battery positive feeds TB6612FNG VM directly. The LM2596 supplies the 3.3 V electronics.
+// Set the duty ceiling for 6 V motors using the 8.4 V full-charge design value.
 constexpr int MAX_PWM = 255L * 6000 / 8400;
 constexpr int STRAIGHT_PWM = 145;
 constexpr int CORNER_PWM = 85;
@@ -46,8 +47,8 @@ constexpr float KP_MIN = 45.0f;
 constexpr float KP_MAX = 175.0f;
 constexpr float KI_GAIN = 40.0f;
 constexpr float INTEGRAL_MAX_PWM = 22.0f;
-constexpr float KD_MIN = 75.0f;
-constexpr float KD_MAX = 135.0f;
+constexpr float KD_MIN = 20.0f;
+constexpr float KD_MAX = 50.0f;
 constexpr float REVERSE_ASSIST_START = 0.46f;
 constexpr float REVERSE_ASSIST_FULL = 0.70f;
 constexpr int MAX_REVERSE_STEER_PWM = 75;
@@ -60,7 +61,7 @@ constexpr int CORNER_CONFIRM_SAMPLES = 3;
 constexpr int CORNER_CENTER_SAMPLES = 2;
 constexpr int CORNER_PIVOT_PWM = 65;
 constexpr int CORNER_PIVOT_CATCH_PWM = 48;
-constexpr int DEFAULT_T_TURN_DIR = 1;  // +1 = right, -1 = left on symmetric T-end.
+constexpr int PREFERRED_BRANCH_SIDE = 1;  // Physical side: +1 right, -1 left.
 constexpr uint32_t TURN_ADVANCE_LIMIT_US = 100000;
 constexpr uint32_t LINE_LOSS_COAST_US = 40000;
 constexpr uint32_t BOTH_EDGES_MEMORY_US = 140000;
