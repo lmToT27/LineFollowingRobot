@@ -29,6 +29,8 @@ struct FollowState {
 };
 
 FollowState state{};
+FollowState previewState{};
+FollowerDiagnostic diagnostic{};
 int cruisePwm = STRAIGHT_PWM;
 
 WheelCommand track(float error, bool capCornerSpeed, uint32_t now) {
@@ -92,6 +94,9 @@ WheelCommand track(float error, bool capCornerSpeed, uint32_t now) {
   const float limitedBase = constrain(base, minWheel + magnitude, float(MAX_PWM) - magnitude);
   const float left = limitedBase + steering;
   const float right = limitedBase - steering;
+  diagnostic = {true, error, state.filteredError, state.filteredRate, kp, kd,
+                kp * state.filteredError, KI_GAIN * state.integral, kd * state.filteredRate,
+                turn, steering, limitedBase};
   return {int(lroundf(left)), int(lroundf(right))};
 }
 
@@ -109,6 +114,8 @@ WheelCommand updateFollower(LineReading line, uint32_t now) {
   const bool hasLine = line.peak >= LINE_PEAK;
   const float position = fabsf(line.position) < STEERING_DEADBAND ? 0.0f : line.position;
   const float error = INVERT_STEERING ? -position : position;
+  diagnostic = {};
+  diagnostic.error = error;
   const float absError = fabsf(error);
   const int width = hasLine ? (line.last - line.first + 1) : 0;
   const bool centered = hasLine && line.first >= 2 && line.first <= 4 &&
@@ -292,4 +299,32 @@ bool setStraightPwm(int pwm) {
 
 void resetFollower() {
   state = {};
+  diagnostic = {};
+}
+
+const FollowerDiagnostic &followerDiagnostic() {
+  return diagnostic;
+}
+
+FollowerPreview previewFollower(LineReading line, uint32_t now) {
+  if (line.peak < LINE_PEAK) {
+    resetFollowerPreview();
+    return {};
+  }
+  // Run the same PID against a separate filter history, with the motors disarmed.
+  const FollowState runningState = state;
+  const FollowerDiagnostic runningDiagnostic = diagnostic;
+  state = previewState;
+  const float position = fabsf(line.position) < STEERING_DEADBAND ? 0.0f : line.position;
+  const float error = INVERT_STEERING ? -position : position;
+  const WheelCommand target = track(error, false, now);
+  const FollowerPreview result{target, diagnostic};
+  previewState = state;
+  state = runningState;
+  diagnostic = runningDiagnostic;
+  return result;
+}
+
+void resetFollowerPreview() {
+  previewState = {};
 }

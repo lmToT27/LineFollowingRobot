@@ -6,24 +6,60 @@
 #if defined(USBCON) && defined(USBD_USE_CDC)
 namespace {
 struct Sample {
-  uint32_t timeUs;
-  int16_t positionMilli;
-  int16_t preferredMilli;
-  int16_t left, right;
+  uint32_t timeUs, loopUs;
+  float position;
+  WheelCommand target, applied;
+  FollowerDiagnostic control;
   uint8_t activeMask;
   FollowMode mode;
 };
 
+// Print supplies fixed-decimal formatting without enabling printf float support.
+// Keep a whole row until USB has room, then enqueue only the available bytes.
+class TraceLine : public Print {
+public:
+  char data[512];
+  size_t length = 0, offset = 0;
+  bool overflow = false;
+
+  size_t write(uint8_t ch) override {
+    if (length >= sizeof(data)) {
+      overflow = true;
+      return 0;
+    }
+    data[length++] = char(ch);
+    return 1;
+  }
+  void clear() {
+    length = offset = 0;
+    overflow = false;
+  }
+  void sendAvailable() {
+    if (overflow) {
+      clear();
+      return;
+    }
+    const int room = SerialUSB.availableForWrite();
+    if (room <= 0 || !length) return;
+    const size_t portion = min(length - offset, size_t(room));
+    offset += SerialUSB.write(reinterpret_cast<const uint8_t *>(data + offset), portion);
+    if (offset == length) clear();
+  }
+};
+
 constexpr unsigned capacity = 1024;
 Sample history[capacity];
+TraceLine output;
 unsigned next, count, remaining;
-bool headerPending;
+bool headerPending, summaryPending;
+bool liveEnabled = true, wasConnected;
+bool calibrationRequested;
+uint32_t lastLiveUs;
 int runPwm = STRAIGHT_PWM;
 uint32_t lastActiveUs, lossStreakUs, longestLossUs;
 uint64_t activeSampleUs, lostUs;
 int speedInput = -1;
 bool invalidSpeed;
-bool summaryPending;
 char reply[64];
 
 void readCommand(char ch) {
@@ -40,6 +76,9 @@ void readCommand(char ch) {
     } else {
       invalidSpeed = true;
     }
+  } else if (ch == 'c') {
+    calibrationRequested = true;
+    snprintf(reply, sizeof(reply), "CALIBRATING: sweep all 8 sensors over white and black");
   } else if (ch == 'v') {
     speedInput = 0;
     invalidSpeed = false;
@@ -48,12 +87,62 @@ void readCommand(char ch) {
   } else if (ch == 'd') {
     remaining = count;
     headerPending = true;
+    liveEnabled = false;
+  } else if (ch == 'x') {
+    liveEnabled = !liveEnabled;
+    snprintf(reply, sizeof(reply), "live=%s", liveEnabled ? "on" : "off");
   }
+}
+
+void formatSample(const Sample &s, uint8_t calibrationMode, bool preview, bool paused) {
+  const char *modes[] = {"WAIT", "FOLLOW", "CHECK_AHEAD", "COAST_LOST", "TURN"};
+  const char *calibration[] = {"OFF", "CALIBRATING", "READY", "FAILED"};
+  const FollowerDiagnostic &c = s.control;
+  output.print("us="); output.print(s.timeUs);
+  output.print(" dt="); output.print(s.loopUs);
+  output.print(" cal="); output.print(calibration[calibrationMode]);
+  output.print(" src="); output.print(preview ? "PREVIEW" : "RUN");
+  output.print(" mode="); output.print(modes[unsigned(s.mode)]);
+  output.print(" paused="); output.print(paused ? 1 : 0);
+  output.print(" bits=");
+  for (unsigned i = 0; i < SENSOR_COUNT; ++i) {
+    output.print((s.activeMask & (1U << i)) ? '1' : '0');
+  }
+  output.print(" lineErr="); output.print(s.position, 3);
+  output.print(" set=0");
+  if (c.pidActive) {
+    output.print(" err="); output.print(c.error, 3);
+    output.print(" ef="); output.print(c.filteredError, 3);
+    output.print(" rate="); output.print(c.filteredRate, 4);
+    output.print(" Kp="); output.print(c.kp, 3);
+    output.print(" Kd="); output.print(c.kd, 3);
+    output.print(" P="); output.print(c.p, 3);
+    output.print(" I="); output.print(c.i, 3);
+    output.print(" D="); output.print(c.d, 3);
+    output.print(" sum="); output.print(c.correction, 3);
+    output.print(" steer="); output.print(c.steering, 3);
+    output.print(" base="); output.print(c.base, 3);
+  } else {
+    output.print(" pid=off");
+  }
+  output.print(" wantL="); output.print(s.target.left);
+  output.print(" wantR="); output.print(s.target.right);
+  output.print(" outL="); output.print(s.applied.left);
+  output.print(" outR="); output.print(s.applied.right);
+  output.print(" diffWant="); output.print((s.target.left - s.target.right) * 0.5f, 1);
+  output.print(" diffOut="); output.print((s.applied.left - s.applied.right) * 0.5f, 1);
+  output.println();
 }
 }
 
 void beginRunTrace() {
   SerialUSB.begin();
+}
+
+bool takeTraceCalibrationRequest() {
+  const bool requested = calibrationRequested;
+  calibrationRequested = false;
+  return requested;
 }
 
 void resetRunTrace() {
@@ -66,10 +155,13 @@ void resetRunTrace() {
   lossStreakUs = longestLossUs = 0;
 }
 
-void recordRunSample(uint32_t now, uint32_t activeUs, const LineReading &line, WheelCommand applied) {
+void recordRunSample(uint32_t now, uint32_t activeUs, const LineReading &line,
+                     WheelCommand target, WheelCommand applied, const FollowerDiagnostic &control) {
   const FollowMode mode = followerMode();
+  uint32_t loopUs = 0;
   if (count) {
     const Sample &last = history[(next + capacity - 1) % capacity];
+    loopUs = now - last.timeUs;
     if (last.mode != FollowMode::Wait) {
       const uint32_t dt = activeUs - lastActiveUs;
       activeSampleUs += dt;
@@ -82,61 +174,74 @@ void recordRunSample(uint32_t now, uint32_t activeUs, const LineReading &line, W
       }
     } else {
       lossStreakUs = 0;
-      // Preserve the approach to a failed turn while the stationary car waits.
       if (mode == FollowMode::Wait) return;
     }
   }
   lastActiveUs = activeUs;
-  history[next] = {now, int16_t(lroundf(line.position * 1000)),
-                   int16_t(lroundf(line.preferredBranchPosition * 1000)), int16_t(applied.left),
-                   int16_t(applied.right), line.activeMask, mode};
+  history[next] = {now, loopUs, line.position, target, applied, control, line.activeMask, mode};
   next = (next + 1) % capacity;
   if (count < capacity) ++count;
 }
 
-// Called only while disarmed. Emit one row at a time so the switches stay responsive.
-void pollRunTrace() {
-  if (SerialUSB.available()) readCommand(char(SerialUSB.read()));
-  if (SerialUSB.availableForWrite() < 64) return;
-  if (reply[0]) {
-    SerialUSB.println(reply);
-    reply[0] = '\0';
+void publishLiveTrace(uint32_t now, uint32_t loopUs, uint8_t calibrationMode, bool preview,
+                      bool paused, const LineReading &line, WheelCommand target,
+                      WheelCommand applied, const FollowerDiagnostic &control) {
+  if (!SerialUSB.dtr() || !liveEnabled || !wasConnected || output.length ||
+      headerPending || remaining || summaryPending || reply[0] ||
+      now - lastLiveUs < 100000U) return;
+  lastLiveUs = now;
+  const Sample sample{now, loopUs, line.position, target, applied, control,
+                      line.activeMask, followerMode()};
+  formatSample(sample, calibrationMode, preview, paused);
+}
+
+void pollRunTrace(bool allowCommands) {
+  if (!SerialUSB.dtr()) {
+    wasConnected = false;
+    speedInput = -1;
+    output.clear();
     return;
   }
-  if (summaryPending) {
-    // Whole run, including samples overwritten in the trace ring.
+  if (!wasConnected) {
+    wasConnected = true;
+    output.print("# bits=PA7..PA0, 1=black, 0=white after calibration; ");
+    output.print("set=0; want=calculated PWM; out=driver command; ");
+    output.println("c calibrates; x live on/off; d history; s summary; v145 cruise (disarmed)");
+  }
+  if (SerialUSB.available()) {
+    const char ch = char(SerialUSB.read());
+    if (allowCommands) readCommand(ch);
+  }
+  if (output.length) {
+    output.sendAvailable();
+    return;
+  }
+  if (reply[0]) {
+    output.println(reply);
+    reply[0] = '\0';
+  } else if (summaryPending) {
     snprintf(reply, sizeof(reply), "pwm=%d ms=%lu blank_ms=%lu max_blank_ms=%lu", runPwm,
              (unsigned long)(activeSampleUs / 1000), (unsigned long)(lostUs / 1000),
              (unsigned long)(longestLossUs / 1000));
     summaryPending = false;
-    return;
-  }
-  if (headerPending) {
-    SerialUSB.println("micros,mask_hex,main_x1000,preferred_x1000,mode,pwm_l,pwm_r");
+  } else if (headerPending) {
+    output.print("# Recorded control ticks, bits left to right, ");
+    output.println("diffWant=(wantL-wantR)/2, diffOut=(outL-outR)/2");
     headerPending = false;
-    return;
+  } else if (remaining) {
+    const Sample &s = history[(next + capacity - remaining) % capacity];
+    formatSample(s, 2, false, false);
+    --remaining;
   }
-  if (!remaining) return;
-  const Sample &s = history[(next + capacity - remaining) % capacity];
-  const char *names[] = {"wait", "follow", "check_ahead", "coast_lost", "turn"};
-  SerialUSB.print(s.timeUs);
-  SerialUSB.print(',');
-  SerialUSB.print(s.activeMask, HEX);
-  SerialUSB.print(',');
-  SerialUSB.print(s.positionMilli);
-  SerialUSB.print(',');
-  SerialUSB.print(s.preferredMilli);
-  SerialUSB.print(',');
-  SerialUSB.print(names[static_cast<unsigned>(s.mode)]);
-  SerialUSB.print(',');
-  SerialUSB.print(s.left);
-  SerialUSB.print(',');
-  SerialUSB.println(s.right);
-  --remaining;
+  output.sendAvailable();
 }
 #else
 void beginRunTrace() {}
+bool takeTraceCalibrationRequest() { return false; }
 void resetRunTrace() {}
-void recordRunSample(uint32_t, uint32_t, const LineReading &, WheelCommand) {}
-void pollRunTrace() {}
+void recordRunSample(uint32_t, uint32_t, const LineReading &,
+                     WheelCommand, WheelCommand, const FollowerDiagnostic &) {}
+void publishLiveTrace(uint32_t, uint32_t, uint8_t, bool, bool, const LineReading &,
+                      WheelCommand, WheelCommand, const FollowerDiagnostic &) {}
+void pollRunTrace(bool) {}
 #endif

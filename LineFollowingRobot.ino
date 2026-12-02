@@ -15,6 +15,7 @@ uint32_t lastDriveTickUs;
 bool followerRunning;
 bool previousRun;
 bool motorOffSeen;
+bool serialCalibrationActive;
 
 void setup() {
   beginDrive();
@@ -36,7 +37,12 @@ void loop() {
   lastUpdate = now;
 
   const uint32_t ms = millis();
-  const bool lineOn = lineSwitch.update(ms);
+  if (takeTraceCalibrationRequest()) {
+    serialCalibrationActive = true;
+    lineMode = LineMode::Off;
+  }
+  const bool lineSwitchOn = lineSwitch.update(ms);
+  const bool lineOn = lineSwitchOn || serialCalibrationActive;
   const bool motorOn = motorSwitch.update(ms);
   motorOffSeen |= motorSwitch.offConfirmed(ms);
   const bool motorAllowed = motorOffSeen && motorOn && digitalRead(MOTOR_SWITCH_PIN) == LOW;
@@ -45,6 +51,7 @@ void loop() {
   if (lineOn && lineMode == LineMode::Off) {
     setDriveEnabled(false);
     startLineCalibration();
+    resetFollowerPreview();
     calibrationStartedMs = ms;
     lineMode = LineMode::Calibrating;
   } else if (!lineOn) {
@@ -61,30 +68,50 @@ void loop() {
                       ((ms - calibrationStartedMs) / 100) % 2 == 0);
   digitalWrite(CALIBRATION_LED_PIN, ledOn ? LOW : HIGH);
 
-  const bool run = motorAllowed && lineMode == LineMode::Ready;
-  if (run && !previousRun) resetRunTrace();
+  const bool ready = lineMode == LineMode::Ready;
+  const bool run = motorAllowed && ready;
+  if (run && !previousRun) {
+    resetRunTrace();
+    resetFollowerPreview();
+  }
   previousRun = run;
   updateTofCheck(!run);
 
   setDriveEnabled(run);
-  const bool follow = run && !tofShouldPauseDrive();
+  const bool paused = tofShouldPauseDrive();
+  const bool follow = run && !paused;
   LineReading line{};
-  if (follow) line = readLine();
+  // Calibration owns the ADC while it is in progress.
+  if (ready) line = readLine();
   const uint32_t tickUs = micros();
-  // The previous command was applied for this whole interval, even on a late tick.
   if (followerRunning) followerTimeUs += tickUs - lastDriveTickUs;
   lastDriveTickUs = tickUs;
   followerRunning = follow;
+
+  WheelCommand target{0, 0}, applied{0, 0};
+  FollowerDiagnostic control{};
   if (run) {
-    if (!follow) {
+    if (paused) {
       notifyFollowerPaused();
-      applyDrive({0, 0});
+      applied = applyDrive({0, 0});
     } else {
-      const WheelCommand applied = applyDrive(updateFollower(line, followerTimeUs));
-      recordRunSample(tickUs, followerTimeUs, line, applied);
+      target = updateFollower(line, followerTimeUs);
+      control = followerDiagnostic();
+      applied = applyDrive(target);
+      recordRunSample(tickUs, followerTimeUs, line, target, applied, control);
     }
   } else {
+    // Keep the actual controller reset while the independent preview runs.
     resetFollower();
-    if (!motorAllowed) pollRunTrace();
+    if (ready) {
+      const FollowerPreview preview = previewFollower(line, tickUs);
+      target = preview.target;
+      control = preview.control;
+    } else {
+      resetFollowerPreview();
+    }
   }
+  publishLiveTrace(tickUs, elapsed, uint8_t(lineMode), !run, paused,
+                   line, target, applied, control);
+  pollRunTrace(!motorAllowed);
 }
