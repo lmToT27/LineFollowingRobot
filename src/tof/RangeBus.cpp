@@ -1,9 +1,10 @@
 #include "RangeBus.h"
+#include "../../Config.h"
 
 RangeBus rangeBus;
 namespace {
-constexpr int SDA_PIN = PB5;
-constexpr int SCL_PIN = PB6;
+constexpr int SDA_PIN = TOF_SDA_PIN;
+constexpr int SCL_PIN = TOF_SCL_PIN;
 void settle() { delayMicroseconds(2); }
 bool raiseClock() {
   digitalWrite(SCL_PIN, HIGH);

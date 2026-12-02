@@ -5,8 +5,9 @@
 constexpr int SENSOR_PINS[] = {PA7, PA6, PA5, PA4, PA3, PA2, PA1, PA0};
 constexpr int SENSOR_COUNT = sizeof(SENSOR_PINS) / sizeof(SENSOR_PINS[0]);
 
-// DIP switches SW1..SW4. SW2 (index 1) is reserved/untouched (PA11 is USB DM).
-constexpr int DIP_PINS[] = {PA10, PA11, PB8, PB9};
+// Perfboard wiring: each DIP switch connects its GPIO to GND when ON.
+// SW2 and SW3 are reserved; keep PA11/PA12 free for USB.
+constexpr int DIP_PINS[] = {PA10, PB0, PB8, PB9};
 constexpr int LINE_SWITCH_PIN = DIP_PINS[0];   // SW1: start line calibration.
 constexpr int MOTOR_SWITCH_PIN = DIP_PINS[3];  // SW4: enable/disable motors.
 
@@ -68,7 +69,10 @@ constexpr uint32_t CORNER_TIMEOUT_US = 1500000;
 
 // Status LEDs & ToF obstacle avoidance (always enabled).
 constexpr int CALIBRATION_LED_PIN = PC13;  // Black Pill user LED, active low.
-constexpr int TOF_STATUS_PIN = PB7;        // High while the VL53L1X delivers fresh frames.
+// RangeBus still uses software I2C; this pair also supports I2C1 on Black Pill.
+constexpr int TOF_SCL_PIN = PB6;
+constexpr int TOF_SDA_PIN = PB7;
+constexpr int TOF_STATUS_PIN = PB5;        // High while the VL53L1X delivers fresh frames.
 constexpr int SENSOR_SETBACK_MM = 34;
 constexpr int OBSTACLE_STOP_MM = 100;
 constexpr int OBSTACLE_BRAKE_MARGIN_MM = 15;
