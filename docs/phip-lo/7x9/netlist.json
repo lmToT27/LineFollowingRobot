@@ -1,0 +1,2995 @@
+{
+  "width": 90,
+  "height": 70,
+  "groups": {
+    "power": "Nguồn",
+    "line": "QTR",
+    "driver": "TB6612",
+    "tof": "ToF",
+    "dip": "DIP",
+    "led": "LED"
+  },
+  "parts": {
+    "U1": {
+      "id": "U1",
+      "label": "F411",
+      "kind": "module",
+      "group": "power",
+      "x": 4,
+      "y": 20,
+      "w": 53,
+      "h": 23,
+      "pins": {
+        "PA7": [
+          8.0,
+          20
+        ],
+        "PA6": [
+          13.08,
+          20
+        ],
+        "PA5": [
+          18.16,
+          20
+        ],
+        "PA4": [
+          23.240000000000002,
+          20
+        ],
+        "PA3": [
+          28.32,
+          20
+        ],
+        "PA2": [
+          33.4,
+          20
+        ],
+        "PA1": [
+          38.480000000000004,
+          20
+        ],
+        "PA0": [
+          43.56,
+          20
+        ],
+        "PA8": [
+          57,
+          23.0
+        ],
+        "PB12": [
+          57,
+          25.54
+        ],
+        "PB15": [
+          57,
+          28.08
+        ],
+        "PA9": [
+          57,
+          30.62
+        ],
+        "PB14": [
+          57,
+          33.16
+        ],
+        "PB13": [
+          57,
+          35.7
+        ],
+        "PB10": [
+          57,
+          38.24
+        ],
+        "PA10": [
+          10,
+          43
+        ],
+        "PB0": [
+          15,
+          43
+        ],
+        "PB8": [
+          20,
+          43
+        ],
+        "PB6": [
+          49,
+          20
+        ],
+        "PB7": [
+          54,
+          20
+        ],
+        "PB9": [
+          25,
+          43
+        ],
+        "PB5": [
+          53,
+          43
+        ],
+        "3V3": [
+          35,
+          43
+        ],
+        "GND": [
+          42,
+          43
+        ]
+      },
+      "note": "Đặt nằm ngang trên H1/H2, mỗi hàng 20 lỗ. USB hướng cạnh trái. PA11/12 và SWD PA13/14 để dành. Các điểm chân trên hình là điểm chức năng, không phải pinout vật lý."
+    },
+    "U2": {
+      "id": "U2",
+      "label": "TB6612",
+      "kind": "module",
+      "group": "driver",
+      "x": 64,
+      "y": 21,
+      "w": 21,
+      "h": 24,
+      "pins": {
+        "PWMA": [
+          64,
+          23.0
+        ],
+        "AIN1": [
+          64,
+          25.54
+        ],
+        "AIN2": [
+          64,
+          28.08
+        ],
+        "PWMB": [
+          64,
+          30.62
+        ],
+        "BIN1": [
+          64,
+          33.16
+        ],
+        "BIN2": [
+          64,
+          35.7
+        ],
+        "STBY": [
+          64,
+          38.24
+        ],
+        "VM": [
+          85,
+          25
+        ],
+        "VCC": [
+          85,
+          38
+        ],
+        "GND1": [
+          85,
+          40
+        ],
+        "GND2": [
+          85,
+          42
+        ],
+        "GND3": [
+          85,
+          44
+        ]
+      },
+      "note": "Nối đủ cả ba chân in GND về GND chung. GND1/GND2/GND3 là tên quy ước để phân biệt ba chân, không phải số chân IC. Cắm H3/H4 theo bo thực; AO1/AO2/BO1/BO2 nằm ngoài phần này."
+    },
+    "U3": {
+      "id": "U3",
+      "label": "LM2596",
+      "kind": "module",
+      "group": "power",
+      "x": 36,
+      "y": 48,
+      "w": 43,
+      "h": 22,
+      "pins": {
+        "OUT+": [
+          79,
+          52
+        ],
+        "OUT-": [
+          79,
+          65
+        ],
+        "IN+": [
+          36,
+          52
+        ],
+        "IN-": [
+          36,
+          65
+        ]
+      },
+      "note": "Đặt nằm ngang dọc cạnh dài phía nguồn, IN bên trái, OUT bên phải. Vùng 43×22 mm là ước lượng; đo module thật. Chỉnh 3,30 V trước khi nối tải; giữ nguyên tụ sẵn trên buck."
+    },
+    "J1": {
+      "id": "J1",
+      "label": "QTR",
+      "kind": "header",
+      "group": "line",
+      "x": 4,
+      "y": 3,
+      "w": 25.4,
+      "h": 6,
+      "pins": {
+        "GND": [
+          5.27,
+          9
+        ],
+        "VCC": [
+          7.81,
+          9
+        ],
+        "L1": [
+          10.35,
+          9
+        ],
+        "L2": [
+          12.89,
+          9
+        ],
+        "L3": [
+          15.43,
+          9
+        ],
+        "L4": [
+          17.97,
+          9
+        ],
+        "L5": [
+          20.509999999999998,
+          9
+        ],
+        "L6": [
+          23.049999999999997,
+          9
+        ],
+        "L7": [
+          25.59,
+          9
+        ],
+        "L8": [
+          28.130000000000003,
+          9
+        ]
+      },
+      "note": "Giắc tự làm 1×10: 1 GND, 2 3V3, 3…10 L1…L8. QTR nằm ngoài phíp ở đầu xe. L1 là mắt bên trái theo hướng xe chạy, không mặc định là số 1 in trên bo."
+    },
+    "J2": {
+      "id": "J2",
+      "label": "ToF",
+      "kind": "header",
+      "group": "tof",
+      "x": 69,
+      "y": 3,
+      "w": 11,
+      "h": 6,
+      "pins": {
+        "GND": [
+          70,
+          9
+        ],
+        "VCC": [
+          72.54,
+          9
+        ],
+        "SCL": [
+          75.08,
+          9
+        ],
+        "SDA": [
+          77.62,
+          9
+        ]
+      },
+      "note": "Giắc 1×4 tự làm: GND, 3V3, SCL, SDA. Cảm biến ToF gá ở cạnh dài phía đầu xe cùng phía QTR, hướng thẳng về trước. Nối theo nhãn breakout thực; XSHUT/GPIO1 để mặc định nếu có kéo lên sẵn."
+    },
+    "SW1": {
+      "id": "SW1",
+      "label": "DIP4",
+      "kind": "dip",
+      "group": "dip",
+      "x": 43,
+      "y": 3,
+      "w": 12,
+      "h": 8,
+      "pins": {
+        "S1": [
+          44.5,
+          11
+        ],
+        "S2": [
+          47.04,
+          11
+        ],
+        "S3": [
+          49.58,
+          11
+        ],
+        "S4": [
+          52.12,
+          11
+        ],
+        "G1": [
+          44.5,
+          3
+        ],
+        "G2": [
+          47.04,
+          3
+        ],
+        "G3": [
+          49.58,
+          3
+        ],
+        "G4": [
+          52.12,
+          3
+        ]
+      },
+      "note": "Mỗi nút DIP có một cặp tiếp điểm độc lập. Đo thông mạch để xác định các cặp; không suy ra số chân IC DIP-8. S1 hiệu chuẩn, S4 cho phép chạy; S2/S3 dự phòng."
+    },
+    "S0": {
+      "id": "S0",
+      "label": "MTS-102",
+      "kind": "switch",
+      "group": "power",
+      "x": 18,
+      "y": 60,
+      "w": 13,
+      "h": 9,
+      "pins": {
+        "COM": [
+          20,
+          66
+        ],
+        "ON": [
+          25,
+          66
+        ],
+        "NC": [
+          30,
+          66
+        ]
+      },
+      "note": "Dùng chân COM và một chân ngoài để ON/OFF. Chân ngoài còn lại để hở, KHÔNG nối GND. Ướm/khoan theo chân thật và gia cố thân công tắc; vùng bố trí không phải footprint đã đo."
+    },
+    "JB": {
+      "id": "JB",
+      "label": "PIN 2S",
+      "kind": "header",
+      "group": "power",
+      "x": 4,
+      "y": 61,
+      "w": 10,
+      "h": 6,
+      "pins": {
+        "+": [
+          6,
+          66
+        ],
+        "-": [
+          11,
+          66
+        ]
+      },
+      "note": "Đầu dây pin ngoài phíp. Giữ giắc pin hiện có. Điểm phân phối nguồn được ký hiệu GND★; pin 7,4 V danh định, tối đa 8,4 V."
+    },
+    "C1": {
+      "id": "C1",
+      "label": "470µF/25V",
+      "kind": "electrolytic",
+      "group": "driver",
+      "x": 81.0,
+      "y": 11.0,
+      "w": 8,
+      "h": 8,
+      "pins": {
+        "+": [
+          83.73,
+          20.0
+        ],
+        "-": [
+          86.27,
+          20.0
+        ]
+      },
+      "note": "Cực + về VM, cực − về GND, đặt sát driver."
+    },
+    "C2": {
+      "id": "C2",
+      "label": "470µF/25V",
+      "kind": "electrolytic",
+      "group": "power",
+      "x": 27.0,
+      "y": 46.0,
+      "w": 8,
+      "h": 8,
+      "pins": {
+        "+": [
+          29.73,
+          55.0
+        ],
+        "-": [
+          32.27,
+          55.0
+        ]
+      },
+      "note": "Cực + về IN+ buck sau S0, cực − về IN−. Đặt gần đầu vào buck."
+    },
+    "C3": {
+      "id": "C3",
+      "label": "100µF/16V",
+      "kind": "electrolytic",
+      "group": "power",
+      "x": 9.5,
+      "y": 46.5,
+      "w": 5,
+      "h": 5,
+      "pins": {
+        "+": [
+          10.73,
+          52.5
+        ],
+        "-": [
+          13.27,
+          52.5
+        ]
+      },
+      "note": "Cực + về 3V3 tại nhánh F411, cực − về GND."
+    },
+    "C4": {
+      "id": "C4",
+      "label": "100µF/16V",
+      "kind": "electrolytic",
+      "group": "line",
+      "x": 30.5,
+      "y": 2.5,
+      "w": 5,
+      "h": 5,
+      "pins": {
+        "+": [
+          31.73,
+          8.5
+        ],
+        "-": [
+          34.27,
+          8.5
+        ]
+      },
+      "note": "Cực + về VCC của QTR, cực − về GND, gần J1."
+    },
+    "C5": {
+      "id": "C5",
+      "label": "104 · 100nF",
+      "kind": "ceramic",
+      "group": "driver",
+      "x": 85.6,
+      "y": 23.6,
+      "w": 2.8,
+      "h": 2.8,
+      "pins": {
+        "A": [
+          85,
+          25
+        ],
+        "B": [
+          89,
+          25
+        ]
+      },
+      "note": "Sát VM–GND TB6612. Tụ gốm chân cắm không phân cực; giữ chân ngắn."
+    },
+    "C6": {
+      "id": "C6",
+      "label": "104 · 100nF",
+      "kind": "ceramic",
+      "group": "driver",
+      "x": 59.6,
+      "y": 25.6,
+      "w": 2.8,
+      "h": 2.8,
+      "pins": {
+        "A": [
+          59,
+          27
+        ],
+        "B": [
+          63,
+          27
+        ]
+      },
+      "note": "Sát VCC–GND TB6612. Tụ gốm chân cắm không phân cực; giữ chân ngắn."
+    },
+    "C7": {
+      "id": "C7",
+      "label": "104 · 100nF",
+      "kind": "ceramic",
+      "group": "power",
+      "x": 19.6,
+      "y": 45.6,
+      "w": 2.8,
+      "h": 2.8,
+      "pins": {
+        "A": [
+          19,
+          47
+        ],
+        "B": [
+          23,
+          47
+        ]
+      },
+      "note": "Sát 3V3–GND F411. Tụ gốm chân cắm không phân cực; giữ chân ngắn."
+    },
+    "C8": {
+      "id": "C8",
+      "label": "104 · 100nF",
+      "kind": "ceramic",
+      "group": "line",
+      "x": 31.6,
+      "y": 10.6,
+      "w": 2.8,
+      "h": 2.8,
+      "pins": {
+        "A": [
+          31,
+          12
+        ],
+        "B": [
+          35,
+          12
+        ]
+      },
+      "note": "Sát VCC–GND giắc QTR. Tụ gốm chân cắm không phân cực; giữ chân ngắn."
+    },
+    "C9": {
+      "id": "C9",
+      "label": "104 · 100nF",
+      "kind": "ceramic",
+      "group": "tof",
+      "x": 82.6,
+      "y": 3.6,
+      "w": 2.8,
+      "h": 2.8,
+      "pins": {
+        "A": [
+          82,
+          5
+        ],
+        "B": [
+          86,
+          5
+        ]
+      },
+      "note": "Sát nguồn–GND giắc ToF. Tụ gốm chân cắm không phân cực; giữ chân ngắn."
+    },
+    "R1": {
+      "id": "R1",
+      "label": "10kΩ",
+      "kind": "resistor",
+      "group": "driver",
+      "x": 59,
+      "y": 34,
+      "w": 2,
+      "h": 8,
+      "pins": {
+        "A": [
+          60,
+          33
+        ],
+        "B": [
+          60,
+          43
+        ]
+      },
+      "note": "STBY → GND để giữ driver nghỉ khi MCU chưa điều khiển."
+    },
+    "R2": {
+      "id": "R2",
+      "label": "10kΩ",
+      "kind": "resistor",
+      "group": "dip",
+      "x": 36,
+      "y": 5,
+      "w": 2,
+      "h": 8,
+      "pins": {
+        "A": [
+          37,
+          4
+        ],
+        "B": [
+          37,
+          14
+        ]
+      },
+      "note": "PA10/SW1 → 3V3. DIP đóng sẽ kéo PA10 xuống GND."
+    },
+    "R3": {
+      "id": "R3",
+      "label": "10kΩ",
+      "kind": "resistor",
+      "group": "dip",
+      "x": 58,
+      "y": 5,
+      "w": 2,
+      "h": 8,
+      "pins": {
+        "A": [
+          59,
+          4
+        ],
+        "B": [
+          59,
+          14
+        ]
+      },
+      "note": "PB9/SW4 → 3V3. DIP đóng sẽ kéo PB9 xuống GND."
+    },
+    "R4": {
+      "id": "R4",
+      "label": "4,7kΩ",
+      "kind": "resistor",
+      "group": "tof",
+      "x": 63,
+      "y": 7,
+      "w": 2,
+      "h": 8,
+      "pins": {
+        "A": [
+          64,
+          6
+        ],
+        "B": [
+          64,
+          16
+        ]
+      },
+      "note": "SCL → 3V3. Chỉ lắp nếu breakout chưa có kéo lên phù hợp."
+    },
+    "R5": {
+      "id": "R5",
+      "label": "4,7kΩ",
+      "kind": "resistor",
+      "group": "tof",
+      "x": 68,
+      "y": 10,
+      "w": 2,
+      "h": 8,
+      "pins": {
+        "A": [
+          69,
+          9
+        ],
+        "B": [
+          69,
+          19
+        ]
+      },
+      "note": "SDA → 3V3. Chỉ lắp nếu breakout chưa có kéo lên phù hợp."
+    },
+    "R6": {
+      "id": "R6",
+      "label": "1kΩ",
+      "kind": "resistor",
+      "group": "led",
+      "x": 84,
+      "y": 49,
+      "w": 2,
+      "h": 8,
+      "pins": {
+        "A": [
+          85,
+          48
+        ],
+        "B": [
+          85,
+          58
+        ]
+      },
+      "note": "PB5 → R6 → anode LED. Cathode LED về GND; cần một LED ngoài nếu chưa có."
+    },
+    "D1": {
+      "id": "D1",
+      "label": "LED ToF",
+      "kind": "led",
+      "group": "led",
+      "x": 83.5,
+      "y": 60.5,
+      "w": 3,
+      "h": 3,
+      "pins": {
+        "A": [
+          83.73,
+          65
+        ],
+        "K": [
+          86.27,
+          65
+        ]
+      },
+      "note": "Anode A từ R6; cathode K (thường chân ngắn/cạnh vát) về GND. PC13 là LED có sẵn trên F411, không cần LED ngoài thứ hai."
+    }
+  },
+  "nets": [
+    {
+      "id": "BAT",
+      "label": "Pin +",
+      "group": "power",
+      "layer": "top",
+      "endpoints": [
+        "JB:+",
+        "S0:COM"
+      ],
+      "note": ""
+    },
+    {
+      "id": "VM",
+      "label": "VBAT sau S0",
+      "group": "power",
+      "layer": "top",
+      "endpoints": [
+        "S0:ON",
+        "U3:IN+",
+        "U2:VM",
+        "C1:+",
+        "C2:+",
+        "C5:A"
+      ],
+      "note": ""
+    },
+    {
+      "id": "GND",
+      "label": "GND chung",
+      "group": "power",
+      "layer": "bottom",
+      "endpoints": [
+        "JB:-",
+        "U3:IN-",
+        "U3:OUT-",
+        "U1:GND",
+        "U2:GND1",
+        "U2:GND2",
+        "U2:GND3",
+        "J1:GND",
+        "J2:GND",
+        "C1:-",
+        "C2:-",
+        "C3:-",
+        "C4:-",
+        "C5:B",
+        "C6:B",
+        "C7:B",
+        "C8:B",
+        "C9:B",
+        "R1:B",
+        "SW1:G1",
+        "SW1:G2",
+        "SW1:G3",
+        "SW1:G4",
+        "D1:K"
+      ],
+      "note": ""
+    },
+    {
+      "id": "V3",
+      "label": "3V3",
+      "group": "power",
+      "layer": "top",
+      "endpoints": [
+        "U3:OUT+",
+        "U1:3V3",
+        "U2:VCC",
+        "J1:VCC",
+        "J2:VCC",
+        "C3:+",
+        "C4:+",
+        "C6:A",
+        "C7:A",
+        "C8:A",
+        "C9:A",
+        "R2:A",
+        "R3:A",
+        "R4:A",
+        "R5:A"
+      ],
+      "note": ""
+    },
+    {
+      "id": "L1",
+      "label": "L1 → PA7",
+      "group": "line",
+      "layer": "bottom",
+      "endpoints": [
+        "J1:L1",
+        "U1:PA7"
+      ],
+      "note": ""
+    },
+    {
+      "id": "L2",
+      "label": "L2 → PA6",
+      "group": "line",
+      "layer": "bottom",
+      "endpoints": [
+        "J1:L2",
+        "U1:PA6"
+      ],
+      "note": ""
+    },
+    {
+      "id": "L3",
+      "label": "L3 → PA5",
+      "group": "line",
+      "layer": "bottom",
+      "endpoints": [
+        "J1:L3",
+        "U1:PA5"
+      ],
+      "note": ""
+    },
+    {
+      "id": "L4",
+      "label": "L4 → PA4",
+      "group": "line",
+      "layer": "bottom",
+      "endpoints": [
+        "J1:L4",
+        "U1:PA4"
+      ],
+      "note": ""
+    },
+    {
+      "id": "L5",
+      "label": "L5 → PA3",
+      "group": "line",
+      "layer": "bottom",
+      "endpoints": [
+        "J1:L5",
+        "U1:PA3"
+      ],
+      "note": ""
+    },
+    {
+      "id": "L6",
+      "label": "L6 → PA2",
+      "group": "line",
+      "layer": "bottom",
+      "endpoints": [
+        "J1:L6",
+        "U1:PA2"
+      ],
+      "note": ""
+    },
+    {
+      "id": "L7",
+      "label": "L7 → PA1",
+      "group": "line",
+      "layer": "bottom",
+      "endpoints": [
+        "J1:L7",
+        "U1:PA1"
+      ],
+      "note": ""
+    },
+    {
+      "id": "L8",
+      "label": "L8 → PA0",
+      "group": "line",
+      "layer": "bottom",
+      "endpoints": [
+        "J1:L8",
+        "U1:PA0"
+      ],
+      "note": ""
+    },
+    {
+      "id": "PWMA",
+      "label": "PA8 → PWMA",
+      "group": "driver",
+      "layer": "top",
+      "endpoints": [
+        "U1:PA8",
+        "U2:PWMA"
+      ],
+      "note": ""
+    },
+    {
+      "id": "AIN1",
+      "label": "PB12 → AIN1",
+      "group": "driver",
+      "layer": "top",
+      "endpoints": [
+        "U1:PB12",
+        "U2:AIN1"
+      ],
+      "note": ""
+    },
+    {
+      "id": "AIN2",
+      "label": "PB15 → AIN2",
+      "group": "driver",
+      "layer": "top",
+      "endpoints": [
+        "U1:PB15",
+        "U2:AIN2"
+      ],
+      "note": ""
+    },
+    {
+      "id": "PWMB",
+      "label": "PA9 → PWMB",
+      "group": "driver",
+      "layer": "top",
+      "endpoints": [
+        "U1:PA9",
+        "U2:PWMB"
+      ],
+      "note": ""
+    },
+    {
+      "id": "BIN1",
+      "label": "PB14 → BIN1",
+      "group": "driver",
+      "layer": "top",
+      "endpoints": [
+        "U1:PB14",
+        "U2:BIN1"
+      ],
+      "note": ""
+    },
+    {
+      "id": "BIN2",
+      "label": "PB13 → BIN2",
+      "group": "driver",
+      "layer": "top",
+      "endpoints": [
+        "U1:PB13",
+        "U2:BIN2"
+      ],
+      "note": ""
+    },
+    {
+      "id": "STBY",
+      "label": "PB10 → STBY",
+      "group": "driver",
+      "layer": "top",
+      "endpoints": [
+        "U1:PB10",
+        "U2:STBY",
+        "R1:A"
+      ],
+      "note": ""
+    },
+    {
+      "id": "SCL",
+      "label": "PB6 → SCL",
+      "group": "tof",
+      "layer": "top",
+      "endpoints": [
+        "U1:PB6",
+        "J2:SCL",
+        "R4:B"
+      ],
+      "note": "R4 tùy chọn theo kéo lên sẵn có trên breakout."
+    },
+    {
+      "id": "SDA",
+      "label": "PB7 ↔ SDA",
+      "group": "tof",
+      "layer": "top",
+      "endpoints": [
+        "U1:PB7",
+        "J2:SDA",
+        "R5:B"
+      ],
+      "note": "R5 tùy chọn theo kéo lên sẵn có trên breakout."
+    },
+    {
+      "id": "DIP1",
+      "label": "DIP S1 → PA10",
+      "group": "dip",
+      "layer": "bottom",
+      "endpoints": [
+        "U1:PA10",
+        "SW1:S1",
+        "R2:B"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DIP2",
+      "label": "DIP S2 → PB0",
+      "group": "dip",
+      "layer": "bottom",
+      "endpoints": [
+        "U1:PB0",
+        "SW1:S2"
+      ],
+      "note": "S2/S3 chưa dùng trong firmware."
+    },
+    {
+      "id": "DIP3",
+      "label": "DIP S3 → PB8",
+      "group": "dip",
+      "layer": "bottom",
+      "endpoints": [
+        "U1:PB8",
+        "SW1:S3"
+      ],
+      "note": "S2/S3 chưa dùng trong firmware."
+    },
+    {
+      "id": "DIP4",
+      "label": "DIP S4 → PB9",
+      "group": "dip",
+      "layer": "bottom",
+      "endpoints": [
+        "U1:PB9",
+        "SW1:S4",
+        "R3:B"
+      ],
+      "note": ""
+    },
+    {
+      "id": "LED_IN",
+      "label": "PB5 → R6",
+      "group": "led",
+      "layer": "top",
+      "endpoints": [
+        "U1:PB5",
+        "R6:A"
+      ],
+      "note": ""
+    },
+    {
+      "id": "LED_A",
+      "label": "R6 → LED A",
+      "group": "led",
+      "layer": "top",
+      "endpoints": [
+        "R6:B",
+        "D1:A"
+      ],
+      "note": ""
+    }
+  ],
+  "routes": [
+    {
+      "net": "BAT",
+      "label": "Pin +",
+      "group": "power",
+      "layer": "top",
+      "a": "JB:+",
+      "b": "S0:COM",
+      "points": [
+        [
+          6,
+          66
+        ],
+        [
+          20,
+          66
+        ],
+        [
+          20,
+          66
+        ]
+      ]
+    },
+    {
+      "net": "VM",
+      "label": "VBAT sau S0",
+      "group": "power",
+      "layer": "top",
+      "a": "S0:ON",
+      "b": "U3:IN+",
+      "points": [
+        [
+          25,
+          66
+        ],
+        [
+          87,
+          66
+        ],
+        [
+          87,
+          52
+        ],
+        [
+          36,
+          52
+        ]
+      ]
+    },
+    {
+      "net": "VM",
+      "label": "VBAT sau S0",
+      "group": "driver",
+      "layer": "top",
+      "a": "S0:ON",
+      "b": "U2:VM",
+      "points": [
+        [
+          25,
+          66
+        ],
+        [
+          87,
+          66
+        ],
+        [
+          87,
+          25
+        ],
+        [
+          85,
+          25
+        ]
+      ]
+    },
+    {
+      "net": "VM",
+      "label": "VBAT sau S0",
+      "group": "driver",
+      "layer": "top",
+      "a": "S0:ON",
+      "b": "C1:+",
+      "points": [
+        [
+          25,
+          66
+        ],
+        [
+          87,
+          66
+        ],
+        [
+          87,
+          20.0
+        ],
+        [
+          83.73,
+          20.0
+        ]
+      ]
+    },
+    {
+      "net": "VM",
+      "label": "VBAT sau S0",
+      "group": "power",
+      "layer": "top",
+      "a": "S0:ON",
+      "b": "C2:+",
+      "points": [
+        [
+          25,
+          66
+        ],
+        [
+          87,
+          66
+        ],
+        [
+          87,
+          55.0
+        ],
+        [
+          29.73,
+          55.0
+        ]
+      ]
+    },
+    {
+      "net": "VM",
+      "label": "VBAT sau S0",
+      "group": "driver",
+      "layer": "top",
+      "a": "S0:ON",
+      "b": "C5:A",
+      "points": [
+        [
+          25,
+          66
+        ],
+        [
+          87,
+          66
+        ],
+        [
+          87,
+          25
+        ],
+        [
+          85,
+          25
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "power",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "U3:IN-",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          36,
+          68
+        ],
+        [
+          36,
+          65
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "power",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "U3:OUT-",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          79,
+          68
+        ],
+        [
+          79,
+          65
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "power",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "U1:GND",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          42,
+          68
+        ],
+        [
+          42,
+          43
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "driver",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "U2:GND1",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          85,
+          68
+        ],
+        [
+          85,
+          40
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "driver",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "U2:GND2",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          85,
+          68
+        ],
+        [
+          85,
+          42
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "driver",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "U2:GND3",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          85,
+          68
+        ],
+        [
+          85,
+          44
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "line",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "J1:GND",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          5.27,
+          68
+        ],
+        [
+          5.27,
+          9
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "tof",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "J2:GND",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          70,
+          68
+        ],
+        [
+          70,
+          9
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "driver",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "C1:-",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          86.27,
+          68
+        ],
+        [
+          86.27,
+          20.0
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "power",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "C2:-",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          32.27,
+          68
+        ],
+        [
+          32.27,
+          55.0
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "power",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "C3:-",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          13.27,
+          68
+        ],
+        [
+          13.27,
+          52.5
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "line",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "C4:-",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          34.27,
+          68
+        ],
+        [
+          34.27,
+          8.5
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "driver",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "C5:B",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          89,
+          68
+        ],
+        [
+          89,
+          25
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "driver",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "C6:B",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          63,
+          68
+        ],
+        [
+          63,
+          27
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "power",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "C7:B",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          23,
+          68
+        ],
+        [
+          23,
+          47
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "line",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "C8:B",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          35,
+          68
+        ],
+        [
+          35,
+          12
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "tof",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "C9:B",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          86,
+          68
+        ],
+        [
+          86,
+          5
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "driver",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "R1:B",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          60,
+          68
+        ],
+        [
+          60,
+          43
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "dip",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "SW1:G1",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          44.5,
+          68
+        ],
+        [
+          44.5,
+          3
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "dip",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "SW1:G2",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          47.04,
+          68
+        ],
+        [
+          47.04,
+          3
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "dip",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "SW1:G3",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          49.58,
+          68
+        ],
+        [
+          49.58,
+          3
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "dip",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "SW1:G4",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          52.12,
+          68
+        ],
+        [
+          52.12,
+          3
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "label": "GND chung",
+      "group": "led",
+      "layer": "bottom",
+      "a": "JB:-",
+      "b": "D1:K",
+      "points": [
+        [
+          11,
+          66
+        ],
+        [
+          11,
+          68
+        ],
+        [
+          86.27,
+          68
+        ],
+        [
+          86.27,
+          65
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "power",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "U1:3V3",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          17
+        ],
+        [
+          35,
+          17
+        ],
+        [
+          35,
+          43
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "driver",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "U2:VCC",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          17
+        ],
+        [
+          85,
+          17
+        ],
+        [
+          85,
+          38
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "line",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "J1:VCC",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          7
+        ],
+        [
+          7.81,
+          7
+        ],
+        [
+          7.81,
+          9
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "tof",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "J2:VCC",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          7
+        ],
+        [
+          72.54,
+          7
+        ],
+        [
+          72.54,
+          9
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "power",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "C3:+",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          17
+        ],
+        [
+          10.73,
+          17
+        ],
+        [
+          10.73,
+          52.5
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "line",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "C4:+",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          6.5
+        ],
+        [
+          31.73,
+          6.5
+        ],
+        [
+          31.73,
+          8.5
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "driver",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "C6:A",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          17
+        ],
+        [
+          59,
+          17
+        ],
+        [
+          59,
+          27
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "power",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "C7:A",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          17
+        ],
+        [
+          19,
+          17
+        ],
+        [
+          19,
+          47
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "line",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "C8:A",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          10
+        ],
+        [
+          31,
+          10
+        ],
+        [
+          31,
+          12
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "tof",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "C9:A",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          3
+        ],
+        [
+          82,
+          3
+        ],
+        [
+          82,
+          5
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "dip",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "R2:A",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          2
+        ],
+        [
+          37,
+          2
+        ],
+        [
+          37,
+          4
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "dip",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "R3:A",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          2
+        ],
+        [
+          59,
+          2
+        ],
+        [
+          59,
+          4
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "tof",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "R4:A",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          4
+        ],
+        [
+          64,
+          4
+        ],
+        [
+          64,
+          6
+        ]
+      ]
+    },
+    {
+      "net": "V3",
+      "label": "3V3",
+      "group": "tof",
+      "layer": "top",
+      "a": "U3:OUT+",
+      "b": "R5:A",
+      "points": [
+        [
+          79,
+          52
+        ],
+        [
+          62,
+          52
+        ],
+        [
+          62,
+          7
+        ],
+        [
+          69,
+          7
+        ],
+        [
+          69,
+          9
+        ]
+      ]
+    },
+    {
+      "net": "L1",
+      "label": "L1 → PA7",
+      "group": "line",
+      "layer": "bottom",
+      "a": "J1:L1",
+      "b": "U1:PA7",
+      "points": [
+        [
+          10.35,
+          9
+        ],
+        [
+          10.35,
+          11.8
+        ],
+        [
+          8.0,
+          11.8
+        ],
+        [
+          8.0,
+          20
+        ]
+      ]
+    },
+    {
+      "net": "L2",
+      "label": "L2 → PA6",
+      "group": "line",
+      "layer": "bottom",
+      "a": "J1:L2",
+      "b": "U1:PA6",
+      "points": [
+        [
+          12.89,
+          9
+        ],
+        [
+          12.89,
+          12.6
+        ],
+        [
+          13.08,
+          12.6
+        ],
+        [
+          13.08,
+          20
+        ]
+      ]
+    },
+    {
+      "net": "L3",
+      "label": "L3 → PA5",
+      "group": "line",
+      "layer": "bottom",
+      "a": "J1:L3",
+      "b": "U1:PA5",
+      "points": [
+        [
+          15.43,
+          9
+        ],
+        [
+          15.43,
+          13.4
+        ],
+        [
+          18.16,
+          13.4
+        ],
+        [
+          18.16,
+          20
+        ]
+      ]
+    },
+    {
+      "net": "L4",
+      "label": "L4 → PA4",
+      "group": "line",
+      "layer": "bottom",
+      "a": "J1:L4",
+      "b": "U1:PA4",
+      "points": [
+        [
+          17.97,
+          9
+        ],
+        [
+          17.97,
+          14.2
+        ],
+        [
+          23.240000000000002,
+          14.2
+        ],
+        [
+          23.240000000000002,
+          20
+        ]
+      ]
+    },
+    {
+      "net": "L5",
+      "label": "L5 → PA3",
+      "group": "line",
+      "layer": "bottom",
+      "a": "J1:L5",
+      "b": "U1:PA3",
+      "points": [
+        [
+          20.509999999999998,
+          9
+        ],
+        [
+          20.509999999999998,
+          15.0
+        ],
+        [
+          28.32,
+          15.0
+        ],
+        [
+          28.32,
+          20
+        ]
+      ]
+    },
+    {
+      "net": "L6",
+      "label": "L6 → PA2",
+      "group": "line",
+      "layer": "bottom",
+      "a": "J1:L6",
+      "b": "U1:PA2",
+      "points": [
+        [
+          23.049999999999997,
+          9
+        ],
+        [
+          23.049999999999997,
+          15.8
+        ],
+        [
+          33.4,
+          15.8
+        ],
+        [
+          33.4,
+          20
+        ]
+      ]
+    },
+    {
+      "net": "L7",
+      "label": "L7 → PA1",
+      "group": "line",
+      "layer": "bottom",
+      "a": "J1:L7",
+      "b": "U1:PA1",
+      "points": [
+        [
+          25.59,
+          9
+        ],
+        [
+          25.59,
+          16.6
+        ],
+        [
+          38.480000000000004,
+          16.6
+        ],
+        [
+          38.480000000000004,
+          20
+        ]
+      ]
+    },
+    {
+      "net": "L8",
+      "label": "L8 → PA0",
+      "group": "line",
+      "layer": "bottom",
+      "a": "J1:L8",
+      "b": "U1:PA0",
+      "points": [
+        [
+          28.130000000000003,
+          9
+        ],
+        [
+          28.130000000000003,
+          17.4
+        ],
+        [
+          43.56,
+          17.4
+        ],
+        [
+          43.56,
+          20
+        ]
+      ]
+    },
+    {
+      "net": "PWMA",
+      "label": "PA8 → PWMA",
+      "group": "driver",
+      "layer": "top",
+      "a": "U1:PA8",
+      "b": "U2:PWMA",
+      "points": [
+        [
+          57,
+          23.0
+        ],
+        [
+          58.5,
+          23.0
+        ],
+        [
+          58.5,
+          23.0
+        ],
+        [
+          64,
+          23.0
+        ]
+      ]
+    },
+    {
+      "net": "AIN1",
+      "label": "PB12 → AIN1",
+      "group": "driver",
+      "layer": "top",
+      "a": "U1:PB12",
+      "b": "U2:AIN1",
+      "points": [
+        [
+          57,
+          25.54
+        ],
+        [
+          58.9,
+          25.54
+        ],
+        [
+          58.9,
+          25.54
+        ],
+        [
+          64,
+          25.54
+        ]
+      ]
+    },
+    {
+      "net": "AIN2",
+      "label": "PB15 → AIN2",
+      "group": "driver",
+      "layer": "top",
+      "a": "U1:PB15",
+      "b": "U2:AIN2",
+      "points": [
+        [
+          57,
+          28.08
+        ],
+        [
+          59.3,
+          28.08
+        ],
+        [
+          59.3,
+          28.08
+        ],
+        [
+          64,
+          28.08
+        ]
+      ]
+    },
+    {
+      "net": "PWMB",
+      "label": "PA9 → PWMB",
+      "group": "driver",
+      "layer": "top",
+      "a": "U1:PA9",
+      "b": "U2:PWMB",
+      "points": [
+        [
+          57,
+          30.62
+        ],
+        [
+          59.7,
+          30.62
+        ],
+        [
+          59.7,
+          30.62
+        ],
+        [
+          64,
+          30.62
+        ]
+      ]
+    },
+    {
+      "net": "BIN1",
+      "label": "PB14 → BIN1",
+      "group": "driver",
+      "layer": "top",
+      "a": "U1:PB14",
+      "b": "U2:BIN1",
+      "points": [
+        [
+          57,
+          33.16
+        ],
+        [
+          60.1,
+          33.16
+        ],
+        [
+          60.1,
+          33.16
+        ],
+        [
+          64,
+          33.16
+        ]
+      ]
+    },
+    {
+      "net": "BIN2",
+      "label": "PB13 → BIN2",
+      "group": "driver",
+      "layer": "top",
+      "a": "U1:PB13",
+      "b": "U2:BIN2",
+      "points": [
+        [
+          57,
+          35.7
+        ],
+        [
+          60.5,
+          35.7
+        ],
+        [
+          60.5,
+          35.7
+        ],
+        [
+          64,
+          35.7
+        ]
+      ]
+    },
+    {
+      "net": "STBY",
+      "label": "PB10 → STBY",
+      "group": "driver",
+      "layer": "top",
+      "a": "U1:PB10",
+      "b": "U2:STBY",
+      "points": [
+        [
+          57,
+          38.24
+        ],
+        [
+          60.9,
+          38.24
+        ],
+        [
+          60.9,
+          38.24
+        ],
+        [
+          64,
+          38.24
+        ]
+      ]
+    },
+    {
+      "net": "STBY",
+      "label": "PB10 → STBY",
+      "group": "driver",
+      "layer": "top",
+      "a": "U1:PB10",
+      "b": "R1:A",
+      "points": [
+        [
+          57,
+          38.24
+        ],
+        [
+          60.9,
+          38.24
+        ],
+        [
+          60.9,
+          33
+        ],
+        [
+          60,
+          33
+        ]
+      ]
+    },
+    {
+      "net": "SCL",
+      "label": "PB6 → SCL",
+      "group": "tof",
+      "layer": "top",
+      "a": "U1:PB6",
+      "b": "J2:SCL",
+      "points": [
+        [
+          49,
+          20
+        ],
+        [
+          49,
+          15
+        ],
+        [
+          75.08,
+          15
+        ],
+        [
+          75.08,
+          9
+        ]
+      ]
+    },
+    {
+      "net": "SCL",
+      "label": "PB6 → SCL",
+      "group": "tof",
+      "layer": "top",
+      "a": "U1:PB6",
+      "b": "R4:B",
+      "points": [
+        [
+          49,
+          20
+        ],
+        [
+          49,
+          19
+        ],
+        [
+          64,
+          19
+        ],
+        [
+          64,
+          16
+        ]
+      ]
+    },
+    {
+      "net": "SDA",
+      "label": "PB7 ↔ SDA",
+      "group": "tof",
+      "layer": "top",
+      "a": "U1:PB7",
+      "b": "J2:SDA",
+      "points": [
+        [
+          54,
+          20
+        ],
+        [
+          54,
+          13
+        ],
+        [
+          77.62,
+          13
+        ],
+        [
+          77.62,
+          9
+        ]
+      ]
+    },
+    {
+      "net": "SDA",
+      "label": "PB7 ↔ SDA",
+      "group": "tof",
+      "layer": "top",
+      "a": "U1:PB7",
+      "b": "R5:B",
+      "points": [
+        [
+          54,
+          20
+        ],
+        [
+          54,
+          19
+        ],
+        [
+          69,
+          19
+        ],
+        [
+          69,
+          19
+        ]
+      ]
+    },
+    {
+      "net": "DIP1",
+      "label": "DIP S1 → PA10",
+      "group": "dip",
+      "layer": "bottom",
+      "a": "U1:PA10",
+      "b": "SW1:S1",
+      "points": [
+        [
+          10,
+          43
+        ],
+        [
+          1.7999999999999998,
+          43
+        ],
+        [
+          1.7999999999999998,
+          18.4
+        ],
+        [
+          44.5,
+          18.4
+        ],
+        [
+          44.5,
+          11
+        ]
+      ]
+    },
+    {
+      "net": "DIP1",
+      "label": "DIP S1 → PA10",
+      "group": "dip",
+      "layer": "bottom",
+      "a": "U1:PA10",
+      "b": "R2:B",
+      "points": [
+        [
+          10,
+          43
+        ],
+        [
+          1.7999999999999998,
+          43
+        ],
+        [
+          1.7999999999999998,
+          18.4
+        ],
+        [
+          37,
+          18.4
+        ],
+        [
+          37,
+          14
+        ]
+      ]
+    },
+    {
+      "net": "DIP2",
+      "label": "DIP S2 → PB0",
+      "group": "dip",
+      "layer": "bottom",
+      "a": "U1:PB0",
+      "b": "SW1:S2",
+      "points": [
+        [
+          15,
+          43
+        ],
+        [
+          2.4,
+          43
+        ],
+        [
+          2.4,
+          18.8
+        ],
+        [
+          47.04,
+          18.8
+        ],
+        [
+          47.04,
+          11
+        ]
+      ]
+    },
+    {
+      "net": "DIP3",
+      "label": "DIP S3 → PB8",
+      "group": "dip",
+      "layer": "bottom",
+      "a": "U1:PB8",
+      "b": "SW1:S3",
+      "points": [
+        [
+          20,
+          43
+        ],
+        [
+          3.0,
+          43
+        ],
+        [
+          3.0,
+          19.2
+        ],
+        [
+          49.58,
+          19.2
+        ],
+        [
+          49.58,
+          11
+        ]
+      ]
+    },
+    {
+      "net": "DIP4",
+      "label": "DIP S4 → PB9",
+      "group": "dip",
+      "layer": "bottom",
+      "a": "U1:PB9",
+      "b": "SW1:S4",
+      "points": [
+        [
+          25,
+          43
+        ],
+        [
+          3.5999999999999996,
+          43
+        ],
+        [
+          3.5999999999999996,
+          19.6
+        ],
+        [
+          52.12,
+          19.6
+        ],
+        [
+          52.12,
+          11
+        ]
+      ]
+    },
+    {
+      "net": "DIP4",
+      "label": "DIP S4 → PB9",
+      "group": "dip",
+      "layer": "bottom",
+      "a": "U1:PB9",
+      "b": "R3:B",
+      "points": [
+        [
+          25,
+          43
+        ],
+        [
+          3.5999999999999996,
+          43
+        ],
+        [
+          3.5999999999999996,
+          19.6
+        ],
+        [
+          59,
+          19.6
+        ],
+        [
+          59,
+          14
+        ]
+      ]
+    },
+    {
+      "net": "LED_IN",
+      "label": "PB5 → R6",
+      "group": "led",
+      "layer": "top",
+      "a": "U1:PB5",
+      "b": "R6:A",
+      "points": [
+        [
+          53,
+          43
+        ],
+        [
+          85,
+          43
+        ],
+        [
+          85,
+          48
+        ]
+      ]
+    },
+    {
+      "net": "LED_A",
+      "label": "R6 → LED A",
+      "group": "led",
+      "layer": "top",
+      "a": "R6:B",
+      "b": "D1:A",
+      "points": [
+        [
+          85,
+          58
+        ],
+        [
+          83.73,
+          58
+        ],
+        [
+          83.73,
+          65
+        ]
+      ]
+    }
+  ],
+  "excluded": [
+    "Motor và dây đầu ra AO/BO",
+    "Tụ gốm X7R 10 µF"
+  ],
+  "assumptions": [
+    "Neo chân trên hình là điểm đấu chức năng, không phải vị trí chân thật trên module.",
+    "Phíp 90 mm ngang × 70 mm dọc, đầu xe và nguồn ở hai cạnh dài đối diện; ướm bo thực trước khi hàn.",
+    "Mặt dưới được soi gương trái/phải khi lật phíp quanh cạnh dọc; đầu xe vẫn ở phía trên."
+  ],
+  "frontSensors": {
+    "qtr": "QTR-8A nhìn xuống sàn",
+    "tof": "VL53L1X nhìn thẳng về trước",
+    "edge": "Cùng cạnh dài 90 mm phía đầu xe"
+  }
+}

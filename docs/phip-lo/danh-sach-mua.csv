@@ -1,0 +1,16 @@
+﻿Linh kiện,Số lượng mua,Ghi chú
+"Tụ hóa 470 µF / 25 V, 105°C",2,1 sát TB6612 VM–GND; 1 ở đầu vào buck nếu dây pin dài. Mua loại có thông số ripple/ESR rõ ràng.
+"Tụ hóa 100 µF / 10 V, 105°C",2,"1 tại điểm chia nguồn 3,3 V; 1 tại giắc QTR VCC–GND. Giữ nguyên tụ gốc trên buck."
+"Tụ gốm 100 nF (104), X7R, ≥25 V",10,"Dùng 6: VM TB, VCC TB, F411 3V3, QTR, và 1 sát hai cực mỗi motor; 4 dự phòng."
+"Tụ gốm 10 µF / 16 V, X7R",3,"Gần F411, QTR và ToF, song song nguồn–GND. Chân ngắn; không nối vào đường tín hiệu ADC."
+"Điện trở 10 kΩ, 1/4 W",10,Dùng 3: STBY→GND; PA10→3V3; PB9→3V3. Dư để dự phòng.
+"Điện trở 4,7 kΩ, 1/4 W",5,"Dùng tối đa 2: SDA→3V3, SCL→3V3 nếu module chưa có kéo lên. Không thêm mù khi đã có."
+Điện trở 1 kΩ + LED 3 mm,5 + 2,Dùng 1 điện trở và 1 LED cho trạng thái ToF PB5.
+"Phíp lỗ pad rời bước 2,54 mm",1,Mua khoảng 100×150 mm hoặc theo diện tích khung xe. Ướm hết module trước khi cắt/hàn.
+"Socket cái thẳng 1×20, bước 2,54 mm",2,Cho Black Pill; xác nhận đúng số chân bo thực. Dùng socket cho TB6612 nếu cần tháo thay.
+"Đầu nối có khóa 10 chân + 4 chân, kèm dây",1 bộ mỗi loại,"10 chân cho QTR, 4 chân cho ToF. Có thể dùng JST-XH; đánh dấu pin 1 trên cả hai đầu."
+Đầu nối motor 2 chân / terminal vít chất lượng,2 bộ,Chọn theo dòng motor; không dùng dây Dupont lỏng cho motor.
+Giắc pin XT30 có dây + công tắc nguồn DC,1 bộ + 1,Công tắc ≥12 VDC và dòng DC ≥ dòng đỉnh thực của cả xe; mức 5 A chỉ phù hợp xe nhỏ có dòng trong giới hạn này.
+Dây đồng mềm silicone AWG20–22,1–2 m,Nhánh pin/VM/motor ngắn. Chốt cỡ theo dòng thực; AWG20 ưu tiên cho đường pin.
+Dây bọc cách điện AWG26–28,2–3 m,"Tín hiệu / nguồn cảm biến; thêm ống co nhiệt 2–4 mm, dây rút và nhãn."
+Trụ nylon M3 + vít / đai ốc,4–8 bộ,"Giữ phíp và bo, chống chạm khung. Không khoan xuyên đường mạch."

@@ -1,0 +1,150 @@
+<div id="perfboard-7x9-v2">
+  <div class="viz-controls">
+    <button class="btn" type="button" id="pb-top" aria-pressed="true">Mặt trên</button>
+    <button class="btn" type="button" id="pb-bottom" aria-pressed="false">Mặt dưới · lật phíp</button>
+    <label class="form-label">Nhóm dây
+      <select class="form-select" id="pb-group">
+        <option value="all">Tất cả</option>
+        <option value="power">Nguồn và tụ</option>
+        <option value="line">QTR</option>
+        <option value="driver">TB6612</option>
+        <option value="tof">ToF</option>
+        <option value="dip">DIP</option>
+        <option value="led">LED</option>
+      </select>
+    </label>
+  </div>
+  <div class="pb-status" id="pb-status" aria-live="polite"></div>
+  <div id="pb-drawing"></div>
+  <div class="pb-legend text-small" id="pb-legend"></div>
+  <div class="text-small">90 mm ngang × 70 mm dọc · Đầu xe và nguồn ở hai cạnh 90 mm · Neo chân theo chức năng</div>
+  <div class="text-small">U1 = F411 · U2 = TB6612 · U3 = LM2596<br>J1 = giắc QTR · J2 = giắc ToF</div>
+  <details>
+    <summary>Điểm nối của nhóm đang xem</summary>
+    <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Net</th><th>Các điểm nối chung</th><th>Mặt chính</th></tr></thead><tbody id="pb-nets"></tbody></table></div>
+  </details>
+  <details>
+    <summary>Linh kiện trên phíp</summary>
+    <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Mã</th><th>Giá trị</th><th>Vị trí / kết nối</th></tr></thead><tbody id="pb-parts"></tbody></table></div>
+  </details>
+  <script type="application/json" id="pb-data">__CIRCUIT_DATA__</script>
+</div>
+<style>
+  #perfboard-7x9-v2 {display:grid;gap:calc(var(--font-size-base)*.75);color:var(--foreground)}
+  #perfboard-7x9-v2 .pb-legend {display:flex;flex-wrap:wrap;gap:calc(var(--font-size-base)*.8)}
+  #perfboard-7x9-v2 .pb-swatch {display:inline-block;width:calc(var(--font-size-base)*1.3);height:calc(var(--font-size-base)*.22);vertical-align:middle;margin-right:calc(var(--font-size-base)*.3);background:var(--pb-color)}
+  #perfboard-7x9-v2 #pb-drawing {min-width:0}
+  #perfboard-7x9-v2 .pb-svg {display:block;width:100%;overflow:visible}
+  #perfboard-7x9-v2 .pb-svg text {font-family:inherit;fill:var(--foreground);font-weight:400}
+  #perfboard-7x9-v2 .pb-svg .secondary {fill:var(--muted-foreground)}
+  #perfboard-7x9-v2 .pb-net {stroke-linejoin:round;stroke-linecap:round;fill:none}
+  #perfboard-7x9-v2 details {margin-top:calc(var(--font-size-base)*.3)}
+  #perfboard-7x9-v2 summary {color:var(--foreground)}
+</style>
+<script>
+(() => {
+  const root=document.getElementById('perfboard-7x9-v2');
+  const data=JSON.parse(root.querySelector('#pb-data').textContent);
+  const drawing=root.querySelector('#pb-drawing');
+  const top=root.querySelector('#pb-top'), bottom=root.querySelector('#pb-bottom'), group=root.querySelector('#pb-group');
+  const groups=data.groups;
+  const color={power:'var(--viz-series-5)',line:'var(--viz-series-1)',driver:'var(--viz-series-2)',tof:'var(--viz-series-3)',dip:'var(--viz-series-4)',led:'var(--viz-series-6)'};
+  let side='top', selected='all', width=736;
+  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const saved=window.openai?.widgetState;
+  function restore(state){
+    const stateData=state?.modelContent;
+    if(stateData?.side==='top'||stateData?.side==='bottom') side=stateData.side;
+    if(stateData?.group==='all'||Object.hasOwn(groups,stateData?.group)) selected=stateData.group;
+  }
+  restore(saved);
+  function remember(){window.openai?.setWidgetState({modelContent:{side,group:selected},privateContent:null})?.catch(()=>{});}
+  function active(r){return selected==='all'||r.group===selected||(selected==='power'&&['BAT','VM','V3','GND'].includes(r.net));}
+  function render(){
+    top.setAttribute('aria-pressed',String(side==='top'));bottom.setAttribute('aria-pressed',String(side==='bottom'));group.value=selected;
+    const scale=Math.min((width-28)/data.width,6), x0=(width-data.width*scale)/2, y0=31*scale+30, height=(data.height+31)*scale+72;
+    const xx=x=>x0+(side==='bottom'?data.width-x:x)*scale, yy=y=>y0+y*scale;
+    const screenRect=(x,y,w,h)=>({x:Math.min(xx(x),xx(x+w)),y:yy(y),w:w*scale,h:h*scale});
+    const label=(x,y,s,cls='',anchor='middle')=>`<text x="${xx(x)}" y="${yy(y)}" text-anchor="${anchor}" class="${cls}">${esc(s)}</text>`;
+    let svg=`<svg class="pb-svg" xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Bố trí phíp 90 mm ngang, 70 mm dọc, ${side==='top'?'mặt trên':'mặt dưới đã đảo trái phải'}, nhóm ${esc(groups[selected]||'tất cả')}"><title>Phíp 9×7 nằm ngang, hai mặt</title><desc>Đầu xe ở cạnh dài phía trên, nguồn ở cạnh dài phía dưới. Vị trí module và neo chân theo chức năng, không phải bản tọa độ chân hàn thật.</desc>`;
+    svg+=`<rect x="${x0}" y="${y0}" width="${data.width*scale}" height="${data.height*scale}" fill="color-mix(in srgb,var(--foreground) 3%,var(--background))" stroke="var(--border)"/>`;
+    for(let x=2.54;x<data.width-1;x+=2.54)for(let y=2.54;y<data.height-1;y+=2.54)svg+=`<circle cx="${xx(x)}" cy="${yy(y)}" r="${Math.max(.6,scale*.18)}" fill="var(--border)"/>`;
+    svg+=label(data.width/2,-26,'↑ Đầu xe · cạnh dài 90 mm')+label(data.width/2,data.height+7,'Nguồn vào · cạnh dài 90 mm', 'secondary');
+    // Both sensor heads share the front edge; their mounts are outside the perfboard.
+    const qtr=screenRect(2,-20,74,12.7),tof=screenRect(78,-20,12,12.7);
+    svg+=`<rect x="${qtr.x}" y="${qtr.y}" width="${qtr.w}" height="${qtr.h}" fill="var(--background)" stroke="var(--muted-foreground)"/><rect x="${tof.x}" y="${tof.y}" width="${tof.w}" height="${tof.h}" fill="var(--background)" stroke="var(--muted-foreground)"/>`;
+    svg+=label(39,-15,'QTR-8A · nhìn xuống sàn','text-small')+label(84,-15,'ToF','text-small')+label(84,-22,'↑','text-small');
+    for(let i=0;i<8;i++)svg+=`<circle cx="${xx(6+9.525*i)}" cy="${yy(-10)}" r="${scale*1.05}" fill="var(--viz-series-1)"/>`;
+    svg+=`<circle cx="${xx(81)}" cy="${yy(-10)}" r="${scale*.9}" fill="var(--viz-series-3)"/><circle cx="${xx(86)}" cy="${yy(-10)}" r="${scale*.9}" fill="var(--viz-series-3)"/>`;
+    svg+=`<polyline points="${xx(18)},${yy(-7.3)} ${xx(18)},${yy(-3)} ${xx(16.7)},${yy(-3)} ${xx(16.7)},${yy(3)}" fill="none" stroke="var(--viz-series-1)" stroke-dasharray="5 3"><title>Cáp từ J1 đến QTR ở đầu xe</title></polyline>`;
+    svg+=`<polyline points="${xx(84)},${yy(-7.3)} ${xx(84)},${yy(-3)} ${xx(74.5)},${yy(-3)} ${xx(74.5)},${yy(3)}" fill="none" stroke="var(--viz-series-3)" stroke-dasharray="5 3"><title>Cáp từ J2 đến ToF cùng phía đầu xe, nhìn thẳng về trước</title></polyline>`;
+    svg+=label(1.5,2,'A','',side==='bottom'?'end':'start');
+    // Module outlines are opaque on top; ghosted outlines on bottom locate sockets.
+    for(const p of Object.values(data.parts)){
+      if(!['module','header','dip','switch'].includes(p.kind))continue;
+      const r=screenRect(p.x,p.y,p.w,p.h),opacity=side==='top'?1:.28;
+      svg+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="2" fill="var(--background)" fill-opacity="${opacity}" stroke="var(--muted-foreground)" stroke-opacity="${opacity}"/>`;
+      if(p.kind==='module'){
+        const ix=Math.min(7,p.w*.2)*scale, iy=Math.min(7,p.h*.2)*scale;
+        svg+=`<rect x="${r.x+ix}" y="${r.y+iy}" width="${r.w-2*ix}" height="${r.h-2*iy}" fill="color-mix(in srgb,var(--foreground) 8%,var(--background))" opacity="${opacity}"/>`;
+      }
+    }
+    const shown=data.routes.filter(r=>r.layer===side);
+    shown.sort((a,b)=>Number(active(a))-Number(active(b)));
+    for(const r of shown){
+      const on=active(r), stroke=r.net==='GND'?'var(--foreground)':r.net==='V3'?'var(--viz-series-6)':r.net==='VM'||r.net==='BAT'?'var(--viz-series-5)':color[r.group];
+      const pts=r.points.map(([x,y])=>`${xx(x)},${yy(y)}`).join(' ');
+      svg+=`<polyline class="pb-net" points="${pts}" stroke="${stroke}" stroke-width="${['VM','BAT','GND','V3'].includes(r.net)?2:1.4}" opacity="${on?.82:.055}" ${side==='top'?'stroke-dasharray="5 3"':''}><title>${esc(r.label+': '+r.a+' ↔ '+r.b)}</title></polyline>`;
+      if(on)for(const pt of [r.points[0],r.points.at(-1)])svg+=`<circle cx="${xx(pt[0])}" cy="${yy(pt[1])}" r="2" fill="${stroke}"/>`;
+    }
+    for(const p of Object.values(data.parts)){
+      const on=selected==='all'||p.group===selected||selected==='power'||p.id==='U1';
+      const cx=p.x+p.w/2,cy=p.y+p.h/2;
+      if(p.kind==='electrolytic'){
+        svg+=`<circle cx="${xx(cx)}" cy="${yy(cy)}" r="${p.w*scale/2}" fill="var(--background)" stroke="var(--foreground)" opacity="${on?1:.25}"/>`;
+        svg+=label(cx,cy+1,p.id,'text-small');
+      }else if(p.kind==='resistor'){
+        const r=screenRect(p.x,p.y,p.w,p.h);
+        svg+=`<line x1="${xx(cx)}" y1="${yy(p.y-1)}" x2="${xx(cx)}" y2="${yy(p.y+p.h+1)}" stroke="var(--foreground)" opacity="${on?1:.25}"/><rect x="${r.x}" y="${r.y+2*scale}" width="${r.w}" height="${4*scale}" fill="var(--background)" stroke="var(--foreground)" opacity="${on?1:.25}"/>`;
+        const at={R1:[60,46,'middle'],R2:[37,19,'middle'],R3:[59,18,'middle'],R4:[64,5,'middle'],R5:[72,17,'start'],R6:[85,49.5,'middle']}[p.id];
+        const anchor=side==='bottom'?(at[2]==='start'?'end':at[2]):at[2];
+        svg+=label(at[0],at[1],p.id,'text-small',anchor);
+      }else if(p.kind==='ceramic'){
+        const r=screenRect(p.x,p.y,p.w,p.h);
+        svg+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="var(--background)" stroke="var(--foreground)" opacity="${on?1:.25}"/>`;
+        const at=p.id==='C8'?[30,12,side==='bottom'?'start':'end']:p.id==='C9'?[84,2,'middle']:p.id==='C5'?[87,30.5,'middle']:[cx,cy-2.7,'middle'];
+        svg+=label(at[0],at[1],p.id,'text-small',at[2]);
+      }else if(p.kind==='led'){
+        svg+=`<circle cx="${xx(cx)}" cy="${yy(cy)}" r="${p.w*scale/2}" fill="var(--viz-series-6)"/>`+label(cx,cy-2.5,'D1','text-small');
+      }else if(p.id==='U1'){
+        svg+=label(cx,cy-1,'U1 · F411')+label(cx,cy+5,'H1/H2','text-small')+label(p.x+7,cy+6,side==='top'?'USB ←':'→ USB','text-small');
+      }else if(p.id==='U2'){
+        svg+=label(cx,cy-3,'U2')+label(cx,cy+1,'TB6612','text-small')+label(cx,cy+6,'H3/H4','text-small');
+      }else if(p.id==='U3'){
+        svg+=label(cx,cy-2,'U3 · LM2596')+label(cx,cy+4,'3,30 V')+label(p.x+3,cy-5,'IN','text-small')+label(p.x+p.w-4,cy-5,'OUT','text-small');
+      }else{
+        svg+=label(cx,cy+1,p.id==='SW1'?'DIP4':p.id==='S0'?'S0':p.id==='JB'?'2S':p.id+' '+p.label,'text-small');
+      }
+    }
+    svg+='</svg>';drawing.innerHTML=svg;
+    root.querySelector('#pb-status').textContent=(side==='top'?'Mặt trên · dây nét đứt có vỏ cách điện':'Mặt dưới · đảo trái/phải · dây nét liền')+' · '+(groups[selected]||'Tất cả nhóm');
+    root.querySelector('#pb-legend').innerHTML=Object.entries(groups).map(([k,v])=>`<span><i class="pb-swatch" style="--pb-color:${color[k]}"></i>${esc(v)}</span>`).join('')+'<span>GND: nét màu chữ · 3V3: cùng màu LED</span>';
+    const ns=data.nets.filter(n=>selected==='all'||n.group===selected||n.endpoints.some(e=>data.parts[e.split(':')[0]].group===selected)||selected==='power'&&['BAT','VM','V3','GND'].includes(n.id));
+    root.querySelector('#pb-nets').innerHTML=ns.map(n=>{
+      let es=n.endpoints;
+      if(selected!=='all'&&n.group!==selected&&['V3','GND','VM'].includes(n.id)){
+        const source=n.id==='V3'?'U3:OUT+':n.id==='GND'?'JB:-':'S0:ON';
+        es=[source,...n.endpoints.filter(e=>data.parts[e.split(':')[0]].group===selected&&e!==source)];
+      }
+      return `<tr><td>${esc(n.label)}</td><td>${es.map(esc).join(' ↔ ')}${n.note?'<br>'+esc(n.note):''}</td><td>${n.layer==='top'?'Trên':'Dưới'}</td></tr>`;
+    }).join('');
+    root.querySelector('#pb-parts').innerHTML=Object.values(data.parts).filter(p=>selected==='all'||p.group===selected).map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.label)}</td><td>${esc(p.note)}</td></tr>`).join('');
+  }
+  top.addEventListener('click',()=>{side='top';render();remember();});
+  bottom.addEventListener('click',()=>{side='bottom';render();remember();});
+  group.addEventListener('change',()=>{selected=group.value;render();remember();});
+  window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){restore(event.detail.globals.widgetState);render();}});
+  new ResizeObserver(entries=>{const next=entries[0].contentRect.width;if(next>0){width=next;render();}}).observe(drawing);
+  render();
+})();
+</script>

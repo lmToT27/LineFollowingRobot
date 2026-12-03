@@ -1,0 +1,28 @@
+﻿Net,Mặt,Các điểm cùng nối điện,Ghi chú
+Pin +,Trên,JB:+ ↔ S0:COM,
+VBAT sau S0,Trên,S0:ON ↔ U3:IN+ ↔ U2:VM ↔ C1:+ ↔ C2:+ ↔ C5:A,
+GND chung,Dưới,JB:- ↔ U3:IN- ↔ U3:OUT- ↔ U1:GND ↔ U2:GND1 ↔ U2:GND2 ↔ U2:GND3 ↔ J1:GND ↔ J2:GND ↔ C1:- ↔ C2:- ↔ C3:- ↔ C4:- ↔ C5:B ↔ C6:B ↔ C7:B ↔ C8:B ↔ C9:B ↔ R1:B ↔ SW1:G1 ↔ SW1:G2 ↔ SW1:G3 ↔ SW1:G4 ↔ D1:K,
+3V3,Trên,U3:OUT+ ↔ U1:3V3 ↔ U2:VCC ↔ J1:VCC ↔ J2:VCC ↔ C3:+ ↔ C4:+ ↔ C6:A ↔ C7:A ↔ C8:A ↔ C9:A ↔ R2:A ↔ R3:A ↔ R4:A ↔ R5:A,
+L1 → PA7,Dưới,J1:L1 ↔ U1:PA7,
+L2 → PA6,Dưới,J1:L2 ↔ U1:PA6,
+L3 → PA5,Dưới,J1:L3 ↔ U1:PA5,
+L4 → PA4,Dưới,J1:L4 ↔ U1:PA4,
+L5 → PA3,Dưới,J1:L5 ↔ U1:PA3,
+L6 → PA2,Dưới,J1:L6 ↔ U1:PA2,
+L7 → PA1,Dưới,J1:L7 ↔ U1:PA1,
+L8 → PA0,Dưới,J1:L8 ↔ U1:PA0,
+PA8 → PWMA,Trên,U1:PA8 ↔ U2:PWMA,
+PB12 → AIN1,Trên,U1:PB12 ↔ U2:AIN1,
+PB15 → AIN2,Trên,U1:PB15 ↔ U2:AIN2,
+PA9 → PWMB,Trên,U1:PA9 ↔ U2:PWMB,
+PB14 → BIN1,Trên,U1:PB14 ↔ U2:BIN1,
+PB13 → BIN2,Trên,U1:PB13 ↔ U2:BIN2,
+PB10 → STBY,Trên,U1:PB10 ↔ U2:STBY ↔ R1:A,
+PB6 → SCL,Trên,U1:PB6 ↔ J2:SCL ↔ R4:B,R4 tùy chọn theo kéo lên sẵn có trên breakout.
+PB7 ↔ SDA,Trên,U1:PB7 ↔ J2:SDA ↔ R5:B,R5 tùy chọn theo kéo lên sẵn có trên breakout.
+DIP S1 → PA10,Dưới,U1:PA10 ↔ SW1:S1 ↔ R2:B,
+DIP S2 → PB0,Dưới,U1:PB0 ↔ SW1:S2,S2/S3 chưa dùng trong firmware.
+DIP S3 → PB8,Dưới,U1:PB8 ↔ SW1:S3,S2/S3 chưa dùng trong firmware.
+DIP S4 → PB9,Dưới,U1:PB9 ↔ SW1:S4 ↔ R3:B,
+PB5 → R6,Trên,U1:PB5 ↔ R6:A,
+R6 → LED A,Trên,R6:B ↔ D1:A,

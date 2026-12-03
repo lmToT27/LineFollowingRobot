@@ -1,0 +1,27 @@
+﻿Từ,Đến,Ghi chú
+QTR L1 (trái sang phải),F411 PA7,"Analog 0–3,3 V"
+QTR L2 (trái sang phải),F411 PA6,"Analog 0–3,3 V"
+QTR L3 (trái sang phải),F411 PA5,"Analog 0–3,3 V"
+QTR L4 (trái sang phải),F411 PA4,"Analog 0–3,3 V"
+QTR L5 (trái sang phải),F411 PA3,"Analog 0–3,3 V"
+QTR L6 (trái sang phải),F411 PA2,"Analog 0–3,3 V"
+QTR L7 (trái sang phải),F411 PA1,"Analog 0–3,3 V"
+QTR L8 (trái sang phải),F411 PA0,"Analog 0–3,3 V"
+F411 PA8,TB6612 PWMA,"Tín hiệu logic 3,3 V"
+F411 PB12,TB6612 AIN1,"Tín hiệu logic 3,3 V"
+F411 PB15,TB6612 AIN2,"Tín hiệu logic 3,3 V"
+F411 PA9,TB6612 PWMB,"Tín hiệu logic 3,3 V"
+F411 PB14,TB6612 BIN1,"Tín hiệu logic 3,3 V"
+F411 PB13,TB6612 BIN2,"Tín hiệu logic 3,3 V"
+F411 PB10,TB6612 STBY,"Tín hiệu logic 3,3 V"
+F411 PB6,ToF SCL,"Kéo lên 3,3 V nếu chưa có trên module"
+F411 PB7,ToF SDA,"Kéo lên 3,3 V nếu chưa có trên module"
+F411 PB5,R 1 kΩ → anode LED,Cathode LED → GND
+F411 PA10,SW1 một cực,Cực còn lại → GND; thêm kéo lên 10 kΩ
+F411 PB0,SW2 một cực,Dự phòng; cực còn lại → GND
+F411 PB8,SW3 một cực,Dự phòng; cực còn lại → GND
+F411 PB9,SW4 một cực,Cực còn lại → GND; thêm kéo lên 10 kΩ
+F411 PC13,LED sẵn trên bo,Không cần LED ngoài
+"3,3 V từ buck",F411 3V3; QTR VCC; TB VCC; ToF VIN phù hợp,Không đưa pin 2S vào đây
+GND chung,Tất cả GND của các module,Mass motor có đường hồi riêng đến điểm nguồn
+QTR 3.3V BYPASS,Nối hai pad với nhau,"Chỉ thực hiện ở nguồn 3,3 V và đúng loại bo"
