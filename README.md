@@ -129,13 +129,13 @@ Mỗi nút DIP có **hai chân tiếp điểm riêng**. Đo xác định cặp c
 | Nút DIP | Một chân nối đến | Chân đối diện |
 |---|---|---|
 | Số 1 — hiệu chuẩn line | PA10, đồng thời nối R2 kéo lên | BUS_GND |
-| Số 2 — dự phòng | PB0, đồng thời nối R7 kéo lên | BUS_GND |
-| Số 3 — dự phòng | PB8, đồng thời nối R8 kéo lên | BUS_GND |
+| Số 2 — lấy mẫu vạch ngang giao cắt | PB0, đồng thời nối R7 kéo lên | BUS_GND |
+| Số 3 — lấy mẫu viền đích | PB8, đồng thời nối R8 kéo lên | BUS_GND |
 | Số 4 — cho phép chạy | PB9, đồng thời nối R3 kéo lên | BUS_GND |
 
 Tự nối chung bốn chân phía GND; giữ riêng bốn chân phía GPIO. Mỗi GPIO có một điện trở kéo lên **10 kΩ** riêng về BUS_3V3: PA10 dùng R2, PB0 dùng R7, PB8 dùng R8, PB9 dùng R3. OFF thì GPIO được kéo lên 3,3 V (HIGH); ON thì GPIO nối xuống GND (LOW).
 
-DIP số 2 và số 3 đã có điện trở ngoài để dùng sau này, nhưng chưa có chức năng trong firmware hiện tại. Giữ nguyên mã R1–R6 đã chốt; hai điện trở bổ sung là R7 và R8.
+Firmware đọc lựa chọn DIP 2/3 khi bắt đầu lượt chạy. Hai nút cùng ON khóa motor. Khi DIP 4 OFF và QTR đã hiệu chuẩn, bật cả 2 và 3 để xem trạng thái mẫu đích trên LED PC13. LED sáng nếu hai nhóm mẫu tách biệt, tắt nếu thiếu mẫu hoặc có chồng lấn.
 
 ## 7. Toàn bộ điện trở và LED ngoài
 
@@ -230,6 +230,27 @@ Thực dùng: **2 tụ 470 µF, 2 tụ 100 µF, 5 tụ 104, 5 trở 10 kΩ (R1, 
 7. Bật DIP số 4 khi hiệu chuẩn đã đạt. LED ToF ngoài PB5 báo có khung đo mới; nó không thay thế kiểm tra khoảng cách. Firmware hiện tại có thể tiếp tục chạy nếu ToF mất liên lạc.
 
 Các bảng mô tả **kết nối điện theo tên chân**. Vị trí chân và khoảng cách hai hàng socket cần đối chiếu bo thực; chưa phải bản hàn theo tọa độ từng lỗ.
+
+## 10. Đo khi chạy trên sân
+
+1. Để ghi dữ liệu, chọn **USB support → CDC (generic 'Serial' supersede U(S)ART)** khi biên dịch. Chọn phiên bản Black Pill có HSE khớp ký hiệu thạch anh trên bo. Chạy và hiệu chuẩn như mục 9.
+2. Khi gặp đoạn cần xem, tắt DIP 4 và giữ nguồn cho MCU. Mở Serial Monitor qua USB theo cách cấp nguồn đã kiểm tra ở mục 2, gửi chữ thường `d`. Mỗi lần bật chạy lại sẽ bắt đầu bản ghi mới. Mất nguồn hoặc reset sẽ xóa bản ghi.
+3. CSV giữ 2048 lần đọc QTR gần nhất. `us` là thời điểm vừa đọc xong theo đồng hồ micro giây 32 bit. Lấy hiệu hai dòng liền nhau để biết chu kỳ thực. Thời gian tạm dừng vì ToF cũng tạo khoảng trống trong bản ghi. `q1` đến `q8` là độ đen đã hiệu chuẩn từ trái sang phải, theo thang 0–255. `mode` lần lượt là 0 chờ line giữa, 1 bám line, 2 kiểm tra nhánh phía trước, 3 vừa mất line, 4 quay tìm lại, 5 dừng khi bộ nhớ đường đi đầy hoặc các lối quan sát được không khớp với ngã rẽ đã lưu, 6 nhận mẫu học hoặc nhận đích. Ở trạng thái 5/6 xe giữ lệnh dừng và bản ghi được giữ lại đến lượt chạy kế tiếp. Hai cột PWM là lệnh có dấu sau bước giới hạn của driver.
+4. Để so sánh tốc độ, quay video từ trên cao, ghi thời gian từ Start đến Meta, vị trí mất vạch và điện áp pin của mỗi lượt. So các lượt trên cùng mặt sân và cùng luật giao cắt. Để đo vận tốc trên đoạn thẳng, dùng khoảng cách thực giữa hai mốc chia cho thời gian cùng một điểm trên thân xe đi qua hai mốc.
+
+### Nhận đích theo viền thật
+
+Xe đo thời gian dãy QTR nhìn thấy một cụm đen liên tục tới cả hai mép. Khoảng đo tính cả sai số do vạch đi qua giữa hai lần lấy mẫu. Cách nhận này áp dụng khi vào ô qua một cạnh ngang, ngay sau cạnh đó cả dãy nhìn thấy nền trắng. Có thể thử ngay trên một mẫu viền và line cùng vật liệu với sân.
+
+1. Hiệu chuẩn QTR. Tắt DIP 4, bật riêng DIP 2, đặt xe trên line dẫn vào một giao cắt bình thường, rồi bật DIP 4. Xe dừng sau khi ghi nhận vạch ngang đầu tiên. Tắt DIP 4.
+2. Bật riêng DIP 3 và làm tương tự trên đường dẫn vào ô đích. Xe dừng khi đã thấy viền rồi thấy nền trắng liên tiếp. Chạy lại từng kiểu từ các hướng và tốc độ tiếp cận đại diện, nhất là giao cắt nhanh nhất và viền đích chậm nhất. Firmware gộp mẫu trong RAM đến khi reset hoặc ngắt nguồn.
+3. Kiểm tra LED với DIP 2 và 3 cùng ON như mục 6. Khi đạt, tắt cả hai, đặt xe tại Start rồi bật DIP 4. Trong lượt chạy, xe chỉ báo đích khi tín hiệu phù hợp với mẫu viền và ngắn hơn nhóm mẫu giao cắt đã đo. Khi LED báo thiếu hoặc chồng lấn, xem log trước khi dùng chức năng đích. Viền đi lọt hoàn toàn giữa hai lần quét sẽ không tạo mẫu.
+
+### Gặp nhánh cụt
+
+Khi đang quay, xe tiếp tục theo hướng đã chọn đến khi QTR thấy line ở giữa trong hai lần quét liên tiếp. Nếu dãy mắt quay hết một vòng mà vẫn chưa gặp line, gạt SW4 về OFF để ngắt motor.
+
+Xe chọn lối thẳng nếu còn line phía trước. Khi có cả hai lối bên và hết đường thẳng, xe thử phải trước. Xe lưu các lựa chọn theo thứ tự đi qua, tối đa 128 ngã rẽ trên đường đang thăm dò. Khi line ở giữa kết thúc và vẫn trắng sau khoảng chờ bắt lại line, xe quay tìm đường về. Trên đường về, xe đối chiếu các hướng ở giao cắt với lựa chọn đã lưu rồi thử lối còn lại. Nếu tất cả lối đã thử, xe trở về giao cắt trước đó. Cơ chế này dùng giao cắt có các lối phân biệt được theo hướng thẳng, trái, phải. Vòng kín quay lại cùng một giao cắt qua một đường khác có thể cho tín hiệu giống hệt giao cắt mới.
 
 ## Tài liệu linh kiện
 

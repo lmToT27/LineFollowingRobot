@@ -62,3 +62,5 @@ void applyDrive(WheelCommand target) {
   applyMotor(left, target.left);
   applyMotor(right, target.right);
 }
+
+WheelCommand appliedDrive() { return {left.applied, right.applied}; }

@@ -37,9 +37,14 @@ void RangeBus::begin() {
 }
 
 bool RangeBus::clockBit(bool releaseData) {
+  if (failed) return true;
   digitalWrite(SDA_PIN, releaseData ? HIGH : LOW);
   settle();
-  if (!raiseClock()) failed = true;
+  if (!raiseClock()) {
+    failed = true;
+    digitalWrite(SCL_PIN, LOW);
+    return true;
+  }
   settle();
   bool value = digitalRead(SDA_PIN);
   digitalWrite(SCL_PIN, LOW);

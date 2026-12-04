@@ -31,7 +31,7 @@ bool stepLineCalibration() {
   return true;
 }
 
-LineReading readLine() {
+LineReading readLine(uint8_t *strengths) {
   LineReading best = {0, 0, -1, -1, 0, false, false};
   bool bestCentral = false;
   float bestMass = 0, mass = 0, moment = 0, peak = 0;
@@ -44,6 +44,7 @@ LineReading readLine() {
       const float normalized = constrain(raw, 0.0f, 1.0f);
       strength = BLACK_IS_HIGH_ADC ? normalized : 1.0f - normalized;
     }
+    if (strengths && i < SENSOR_COUNT) strengths[i] = uint8_t(strength * 255.0f + 0.5f);
     if (strength >= LINE_PEAK) {
       if (i <= 1) best.outerLeft = true;
       if (i >= SENSOR_COUNT - 2) best.outerRight = true;

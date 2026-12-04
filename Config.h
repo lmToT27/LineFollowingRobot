@@ -5,8 +5,7 @@
 constexpr int SENSOR_PINS[] = {PA7, PA6, PA5, PA4, PA3, PA2, PA1, PA0};
 constexpr int SENSOR_COUNT = sizeof(SENSOR_PINS) / sizeof(SENSOR_PINS[0]);
 
-// Perfboard wiring: each DIP switch connects its GPIO to GND when ON.
-// SW2 and SW3 are reserved; keep PA11/PA12 free for USB.
+// Perfboard wiring: each DIP switch connects its GPIO to GND when ON.// SW2/SW3 select sample collection when a motor run begins.
 constexpr int DIP_PINS[] = {PA10, PB0, PB8, PB9};
 constexpr int LINE_SWITCH_PIN = DIP_PINS[0];   // SW1: start line calibration.
 constexpr int MOTOR_SWITCH_PIN = DIP_PINS[3];  // SW4: enable/disable motors.
@@ -61,11 +60,9 @@ constexpr int CORNER_CONFIRM_SAMPLES = 3;
 constexpr int CORNER_CENTER_SAMPLES = 2;
 constexpr int CORNER_PIVOT_PWM = 65;
 constexpr int CORNER_PIVOT_CATCH_PWM = 48;
-constexpr int DEFAULT_T_TURN_DIR = 1;  // +1 = right, -1 = left on symmetric T-end.
 constexpr uint32_t TURN_ADVANCE_LIMIT_US = 100000;
 constexpr uint32_t LINE_LOSS_COAST_US = 40000;
 constexpr uint32_t BOTH_EDGES_MEMORY_US = 140000;
-constexpr uint32_t CORNER_TIMEOUT_US = 1500000;
 
 // Status LEDs & ToF obstacle avoidance (always enabled).
 constexpr int CALIBRATION_LED_PIN = PC13;  // Black Pill user LED, active low.
