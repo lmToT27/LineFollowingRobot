@@ -129,13 +129,15 @@ Mỗi nút DIP có **hai chân tiếp điểm riêng**. Đo xác định cặp c
 | Nút DIP | Một chân nối đến | Chân đối diện |
 |---|---|---|
 | Số 1 — hiệu chuẩn line | PA10, đồng thời nối R2 kéo lên | BUS_GND |
-| Số 2 — dự phòng | PB0, đồng thời nối R7 kéo lên | BUS_GND |
-| Số 3 — dự phòng | PB8, đồng thời nối R8 kéo lên | BUS_GND |
+| Số 2 — dự phòng | PB8, đồng thời nối R7 kéo lên | BUS_GND |
+| Số 3 — dự phòng | PB0, đồng thời nối R8 kéo lên | BUS_GND |
 | Số 4 — cho phép chạy | PB9, đồng thời nối R3 kéo lên | BUS_GND |
 
-Tự nối chung bốn chân phía GND; giữ riêng bốn chân phía GPIO. Mỗi GPIO có một điện trở kéo lên **10 kΩ** riêng về BUS_3V3: PA10 dùng R2, PB0 dùng R7, PB8 dùng R8, PB9 dùng R3. OFF thì GPIO được kéo lên 3,3 V (HIGH); ON thì GPIO nối xuống GND (LOW).
+Tự nối chung bốn chân phía GND; giữ riêng bốn chân phía GPIO. Mỗi GPIO có một điện trở kéo lên **10 kΩ** riêng về BUS_3V3: PA10 dùng R2, PB8 dùng R7, PB0 dùng R8, PB9 dùng R3. OFF thì GPIO được kéo lên 3,3 V (HIGH); ON thì GPIO nối xuống GND (LOW).
 
 DIP số 2 và số 3 đã có điện trở ngoài để dùng sau này, nhưng chưa có chức năng trong firmware hiện tại. Giữ nguyên mã R1–R6 đã chốt; hai điện trở bổ sung là R7 và R8.
+
+**SW2 = PB8, SW3 = PB0** dùng được vì cả hai chân hỗ trợ đầu vào GPIO và chưa được phần khác của firmware sử dụng. Cấu hình trong `DIP_PINS` đã theo thứ tự này. Khi thêm chức năng cho SW2/SW3, khởi tạo chúng bằng `DipSwitch::begin()` hoặc `pinMode(..., INPUT_PULLUP)` trước khi đọc. SW1 và SW4 giữ nguyên.
 
 ## 7. Toàn bộ điện trở và LED ngoài
 
@@ -149,8 +151,8 @@ Các điện trở dùng công suất 1/4 W, không phân cực.
 | R4 | 4,7 kΩ | BUS_3V3 | Điểm chung PB6–SCL; chỉ lắp nếu cần kéo lên ngoài |
 | R5 | 4,7 kΩ | BUS_3V3 | Điểm chung PB7–SDA; chỉ lắp nếu cần kéo lên ngoài |
 | R6 | 1 kΩ | PB5 | Anode A của LED báo ToF D1 |
-| R7 | 10 kΩ | BUS_3V3 | Điểm chung PB0–DIP số 2 |
-| R8 | 10 kΩ | BUS_3V3 | Điểm chung PB8–DIP số 3 |
+| R7 | 10 kΩ | BUS_3V3 | Điểm chung PB8–DIP số 2 |
+| R8 | 10 kΩ | BUS_3V3 | Điểm chung PB0–DIP số 3 |
 
 R1–R5, R7 và R8 là các nhánh rẽ. Ví dụ R2:
 
@@ -165,13 +167,13 @@ BUS_3V3 ── R2 10kΩ ──┬── PA10
 R7 và R8 mắc tương tự R2, mỗi DIP dùng một điện trở riêng:
 
 ```text
-BUS_3V3 ── R7 10kΩ ──┬── PB0
+BUS_3V3 ── R7 10kΩ ──┬── PB8
                      │
                    DIP số 2
                      │
                   BUS_GND
 
-BUS_3V3 ── R8 10kΩ ──┬── PB8
+BUS_3V3 ── R8 10kΩ ──┬── PB0
                      │
                    DIP số 3
                      │

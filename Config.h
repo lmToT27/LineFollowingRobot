@@ -6,8 +6,8 @@ constexpr int SENSOR_PINS[] = {PA7, PA6, PA5, PA4, PA3, PA2, PA1, PA0};
 constexpr int SENSOR_COUNT = sizeof(SENSOR_PINS) / sizeof(SENSOR_PINS[0]);
 
 // Perfboard wiring: each DIP switch connects its GPIO to GND when ON.
-// SW2 and SW3 are reserved; keep PA11/PA12 free for USB.
-constexpr int DIP_PINS[] = {PA10, PB0, PB8, PB9};
+// SW2 = PB8 and SW3 = PB0 are reserved; keep PA11/PA12 free for USB.
+constexpr int DIP_PINS[] = {PA10, PB8, PB0, PB9};
 constexpr int LINE_SWITCH_PIN = DIP_PINS[0];   // SW1: start line calibration.
 constexpr int MOTOR_SWITCH_PIN = DIP_PINS[3];  // SW4: enable/disable motors.
 
