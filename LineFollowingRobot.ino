@@ -4,6 +4,7 @@
 #include "Drive.h"
 #include "Follower.h"
 #include "LineSensors.h"
+#include "SensorSerial.h"
 
 DipSwitch lineSwitch(LINE_SWITCH_PIN), motorSwitch(MOTOR_SWITCH_PIN);
 enum class LineMode { Off, Calibrating, Ready, Failed };
@@ -20,7 +21,9 @@ void setup() {
   pinMode(CALIBRATION_LED_PIN, OUTPUT);
   digitalWrite(CALIBRATION_LED_PIN, HIGH);
   analogReadResolution(12);
+  for (int pin : SENSOR_PINS) pinMode(pin, INPUT_ANALOG);
   analogWriteResolution(8);
+  beginSensorSerial();
 }
 
 void loop() {
@@ -71,4 +74,5 @@ void loop() {
   } else {
     resetFollower();
   }
+  pollSensorSerial();
 }

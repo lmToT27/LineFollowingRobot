@@ -35,8 +35,8 @@ constexpr float LINE_PEAK = 0.55f;
 
 // Limit average drive voltage for 6 V motors on a fully charged 2S pack (8.4 V).
 constexpr int MAX_PWM = 255L * 6000 / 8400;
-constexpr int STRAIGHT_PWM = 145;
-constexpr int CORNER_PWM = 85;
+constexpr int STRAIGHT_PWM = 110;
+constexpr int CORNER_PWM = 70;
 constexpr int PWM_STEP = 12;
 
 // Adaptive PID steering parameters.

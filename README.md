@@ -116,7 +116,7 @@ Với bo có chức năng như QTR-8A Pololu:
 | 3 | SCL | PB6 |
 | 4 | SDA | PB7 |
 
-Đối chiếu đúng nhãn của breakout đang dùng; thứ tự chân trên breakout có thể khác J2. Với bản Pololu cấp qua VIN, để VDD hở; **không nối tắt VIN với VDD**. XSHUT/GPIO1 giữ mặc định trên breakout có kéo lên sẵn; nếu breakout thiếu kéo lên XSHUT thì xử lý theo sơ đồ của bo đó.
+Đối chiếu đúng nhãn của breakout đang dùng. Với bản Pololu cấp qua VIN, để VDD hở. **GPIO1 để hở** vì firmware kiểm tra mẫu đo mới qua I²C. XSHUT để hở nếu breakout có điện trở kéo lên sẵn. PB5 là chân STM32 xuất trạng thái ra LED D1.
 
 - R4/R5 chỉ lắp khi cần kéo lên I²C ngoài, và chỉ kéo về BUS_3V3.
 - C9 đặt gần nguồn/GND của giắc ToF.
@@ -232,6 +232,18 @@ Thực dùng: **2 tụ 470 µF, 2 tụ 100 µF, 5 tụ 104, 5 trở 10 kΩ (R1, 
 7. Bật DIP số 4 khi hiệu chuẩn đã đạt. LED ToF ngoài PB5 báo có khung đo mới; nó không thay thế kiểm tra khoảng cách. Firmware hiện tại có thể tiếp tục chạy nếu ToF mất liên lạc.
 
 Các bảng mô tả **kết nối điện theo tên chân**. Vị trí chân và khoảng cách hai hàng socket cần đối chiếu bo thực; chưa phải bản hàn theo tọa độ từng lỗ.
+
+## 10. Đọc QTR qua USB Serial
+
+1. Trong Arduino IDE, chọn **Black Pill F411CE (HSE 25 MHz)** và **USB support → CDC (generic Serial supersede U(S)ART)**. Khi nối USB, áp dụng lưu ý về cấp nguồn ở mục 2.
+2. Mở Serial Monitor ở **115200 baud** và chọn **Newline** hoặc **Both NL & CR**.
+3. Gửi lệnh `sensor` một lần để in cả 8 mắt mỗi **100 ms**. Gửi lại `sensor` để dừng. Có thể để **DIP 4 OFF** và đọc ADC ngay cả khi chưa hiệu chuẩn bằng DIP 1.
+
+```text
+sensor PA7=2020 PA6=2150 PA5=1980 PA4=3550 PA3=3600 PA2=2070 PA1=1990 PA0=2140
+```
+
+Số đọc là ADC 12 bit (0–4095), theo thứ tự mắt từ trái sang phải. Mức PWM cơ sở mặc định là **110** khi đi thẳng và **70** ở cua. Có thể chỉnh `STRAIGHT_PWM` và `CORNER_PWM` trong [Config.h](Config.h).
 
 ## Tài liệu linh kiện
 
