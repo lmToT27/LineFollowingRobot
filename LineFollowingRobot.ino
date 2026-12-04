@@ -1,35 +1,126 @@
-#include <Arduino.h>
+#include "Config.h"
+#include "DipSwitch.h"
+#include "TofCheck.h"
+#include "Drive.h"
+#include "Follower.h"
+#include "LineSensors.h"
+#include "Diagnostics.h"
+#include <string.h>
 
-// Black Pill STM32F411CE pin map from the main branch wiring guide.
-// Logic supply: 3.3 V. Share GND between all modules.
+DipSwitch lineSwitch(LINE_SWITCH_PIN), motorSwitch(MOTOR_SWITCH_PIN);
+DipSwitch diagnosticSwitch(DIAGNOSTIC_SWITCH_PIN);
+enum class LineMode { Off, Calibrating, Ready, Failed };
+LineMode lineMode = LineMode::Off;
+uint32_t calibrationStartedMs;
+uint32_t followerTimeUs;
+bool motorOffSeen;
 
-// QTR-8A analog outputs, from the robot's leftmost eye to the rightmost eye.
-constexpr int QTR_PINS[] = {PA7, PA6, PA5, PA4, PA3, PA2, PA1, PA0};
+void setup() {
+  beginDrive();
+  lineSwitch.begin();
+  motorSwitch.begin();
+  diagnosticSwitch.begin();
+  beginTofCheck();
+  pinMode(CALIBRATION_LED_PIN, OUTPUT);
+  digitalWrite(CALIBRATION_LED_PIN, HIGH);
+  analogReadResolution(12);
+  analogWriteResolution(8);
+  beginDiagnostics();
+}
 
-// DIP switches SW1 through SW4. Each switch closes to GND when ON.
-constexpr int SW1_PIN = PA10;
-constexpr int SW2_PIN = PB8;
-constexpr int SW3_PIN = PB0;
-constexpr int SW4_PIN = PB9;
+void loop() {
+  static uint32_t lastUpdate = micros();
+  const uint32_t now = micros();
+  const uint32_t elapsed = now - lastUpdate;
+  if (elapsed < CONTROL_PERIOD_US) return;
+  lastUpdate = now;
 
-// TB6612FNG. Channel A drives the left motor; channel B drives the right motor.
-constexpr int TB6612_PWMA_PIN = PA8;
-constexpr int TB6612_AIN1_PIN = PB12;
-constexpr int TB6612_AIN2_PIN = PB15;
-constexpr int TB6612_PWMB_PIN = PA9;
-constexpr int TB6612_BIN1_PIN = PB14;
-constexpr int TB6612_BIN2_PIN = PB13;
-constexpr int TB6612_STBY_PIN = PB10;
+  const uint32_t ms = millis();
+  const bool lineOn = lineSwitch.update(ms);
+  const bool motorOn = motorSwitch.update(ms);
+  const bool benchOn = diagnosticSwitch.update(ms);
+  motorOffSeen |= motorSwitch.offConfirmed(ms);
+  const bool motorAllowed = motorOffSeen && motorOn && digitalRead(MOTOR_SWITCH_PIN) == LOW;
+  if (!motorAllowed) setDriveEnabled(false);
+  pollDiagnostics(ms, motorAllowed, benchOn, lineOn);
+  if (takeDiagnosticReset()) resetFollower();
 
-// VL53L1X software I2C. GPIO1 on the breakout is left disconnected.
-constexpr int TOF_SCL_PIN = PB6;
-constexpr int TOF_SDA_PIN = PB7;
+  if (lineOn && lineMode == LineMode::Off) {
+    setDriveEnabled(false);
+    startLineCalibration();
+    calibrationStartedMs = ms;
+    lineMode = LineMode::Calibrating;
+  } else if (!lineOn) {
+    lineMode = LineMode::Off;
+  }
+  if (lineMode == LineMode::Calibrating && stepLineCalibration()) {
+    lineMode = lineCalibrationValid() ? LineMode::Ready : LineMode::Failed;
+  }
 
-// PC13 is the onboard active-low LED; PB5 drives the external ToF status LED.
-constexpr int ONBOARD_LED_PIN = PC13;
-constexpr int TOF_STATUS_LED_PIN = PB5;
+  bool ledOn = lineMode == LineMode::Ready ||
+                     (lineMode == LineMode::Calibrating &&
+                      ((ms - calibrationStartedMs) / 250) % 2 == 0) ||
+                     (lineMode == LineMode::Failed &&
+                      ((ms - calibrationStartedMs) / 100) % 2 == 0);
+  const DiagnosticMode operation = diagnosticMode();
+  const bool ready = lineMode == LineMode::Ready;
+  const bool run = motorAllowed && (operation == DiagnosticMode::Pulse ||
+      (ready && (operation == DiagnosticMode::Follow || operation == DiagnosticMode::Bench)));
+  updateTofCheck(!run);
+  const bool paused = tofShouldPauseDrive();
+  const LineReading line = lineMode == LineMode::Calibrating ?
+      LineReading{0, 0, -1, -1, 0, false, false} : readLine();
+  WheelCommand target{0, 0};
 
-// Reserved by USB: PA11 (D-) and PA12 (D+).
+  setDriveEnabled(run);
+  if (operation == DiagnosticMode::Observe || operation == DiagnosticMode::Bench) {
+    if (ready) {
+      target = previewFollower(line, now, operation == DiagnosticMode::Bench);
+      if (operation == DiagnosticMode::Bench) {
+        if (line.outerLeft && line.outerRight) target = {0, 0};
+        const int magnitude = max(abs(target.left), abs(target.right));
+        if (magnitude > OFFLINE_PREVIEW_MAX_PWM) {
+          target.left = target.left * OFFLINE_PREVIEW_MAX_PWM / magnitude;
+          target.right = target.right * OFFLINE_PREVIEW_MAX_PWM / magnitude;
+        }
+      }
+    } else resetFollower();
+    if (run && !paused) applyDrive(target, elapsed);
+    else if (run) applyDrive({0, 0}, elapsed);
+  } else if (run) {
+    if (paused) {
+      notifyFollowerPaused();
+      cancelDiagnosticPulse();
+      applyDrive({0, 0}, elapsed);
+    } else if (operation == DiagnosticMode::Pulse) {
+      target = diagnosticPulseTarget();
+      applyDrive(target, elapsed);
+    } else {
+      followerTimeUs += elapsed;
+      const float travelMm = estimateDriveTravelMm(elapsed);
+      target = updateFollower(line, followerTimeUs, travelMm);
+      applyDrive(target, elapsed);
+    }
+  } else {
+    // Cut power immediately on raw SW4 OFF, but only clear a latched failure
+    // after the OFF position is debounced (not a brief contact bounce).
+    if (motorSwitch.offConfirmed(ms) || !ready) resetFollower();
+    else notifyFollowerPaused();
+  }
 
-void setup() {}
-void loop() {}
+  if (operation == DiagnosticMode::Bench && ready) {
+    const uint32_t phase = ms % 1000;
+    if (line.peak < LINE_PEAK) ledOn = false;
+    else if (line.outerLeft && line.outerRight) ledOn = phase < 800 && phase % 200 < 100;
+    else if (line.position < -STEERING_DEADBAND) ledOn = phase < 120;
+    else if (line.position > STEERING_DEADBAND) ledOn = phase < 120 || (phase >= 240 && phase < 360);
+    else ledOn = true;
+  } else if (strcmp(followerDiagnostic().mode, "RECOVER") == 0) {
+    ledOn = (ms / 250) % 2 == 0;
+  } else if (operation == DiagnosticMode::Pulse ||
+             strcmp(followerDiagnostic().mode, "FAULT") == 0) {
+    ledOn = (ms / 100) % 2 == 0;
+  }
+  digitalWrite(CALIBRATION_LED_PIN, ledOn ? LOW : HIGH);
+  publishDiagnostics(ms, elapsed, int(lineMode), motorAllowed, paused, line, target);
+}
