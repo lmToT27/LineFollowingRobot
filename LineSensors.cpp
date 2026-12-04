@@ -6,6 +6,8 @@ int minimum[SENSOR_COUNT];
 int maximum[SENSOR_COUNT];
 uint32_t calibrationStart;
 float inverseSpan[SENSOR_COUNT];
+int missingSensor;
+uint16_t lastCalibrationRaw[SENSOR_COUNT];
 }
 
 void startLineCalibration() {
@@ -18,15 +20,18 @@ void startLineCalibration() {
 }
 
 bool stepLineCalibration() {
+  missingSensor = 0;
   for (int i = 0; i < SENSOR_COUNT; ++i) {
     const int raw = analogRead(SENSOR_PINS[i]);
+    lastCalibrationRaw[i] = raw;
     minimum[i] = min(minimum[i], raw);
     maximum[i] = max(maximum[i], raw);
+    if (!missingSensor && maximum[i] - minimum[i] < MIN_SENSOR_SPAN) missingSensor = i + 1;
   }
-  if (millis() - calibrationStart < CALIBRATION_MS) return false;
+  if (millis() - calibrationStart < CALIBRATION_MS || missingSensor) return false;
   for (int i = 0; i < SENSOR_COUNT; ++i) {
     const int span = maximum[i] - minimum[i];
-    inverseSpan[i] = span >= MIN_SENSOR_SPAN ? 1.0f / span : 0.0f;
+    inverseSpan[i] = 1.0f / span;
   }
   return true;
 }
@@ -76,9 +81,11 @@ LineReading readLine(uint8_t *strengths) {
   return best;
 }
 
-bool lineCalibrationValid() {
-  for (float scale : inverseSpan) {
-    if (scale == 0) return false;
+int missingCalibrationSensor() { return missingSensor; }
+
+void readSensorDiagnostics(LineMode mode, uint16_t *raw, uint16_t *spans) {
+  for (int i = 0; i < SENSOR_COUNT; ++i) {
+    raw[i] = mode == LineMode::Calibrating ? lastCalibrationRaw[i] : analogRead(SENSOR_PINS[i]);
+    spans[i] = mode == LineMode::Off ? 0 : maximum[i] - minimum[i];
   }
-  return true;
 }

@@ -200,11 +200,8 @@ WheelCommand updateFollower(LineReading line, uint32_t now) {
       const bool sharpEdgeLoss =
           !recentBothEdges && state.lastAbsError >= EDGE_LOSS_ERROR_MIN &&
           state.lastLineSide != 0;
-      const uint32_t coastLimit = sharpEdgeLoss ? (CONTROL_PERIOD_US * 3) : LINE_LOSS_COAST_US;
-
-      if (now - state.modeStarted < coastLimit) {
-        const int bias = sharpEdgeLoss ? (state.lastLineSide * 15) : 0;
-        return {CORNER_PWM + bias, CORNER_PWM - bias};
+      if (!sharpEdgeLoss && now - state.modeStarted < LINE_LOSS_COAST_US) {
+        return {CORNER_PWM, CORNER_PWM};
       }
 
       if (state.lastLineSide != 0) {
@@ -233,12 +230,8 @@ WheelCommand updateFollower(LineReading line, uint32_t now) {
       chooseExit(true);
     } else if (state.aheadSamples <= -CORNER_CONFIRM_SAMPLES) {
       chooseExit(false);
-    } else if (now - state.modeStarted >= TURN_ADVANCE_LIMIT_US) {
-      // Exit cleanly on timeout so persistent wide/branched marks never deadlock.
-      // A centered trace can confirm forward progress. A white sample must
-      // still complete loss confirmation (also used by the finish detector).
-      if (lineAhead) chooseExit(true);
-      else return {CORNER_PWM, CORNER_PWM};
+    } else if (lineAhead && now - state.modeStarted >= TURN_ADVANCE_LIMIT_US) {
+      chooseExit(true);
     } else {
       if (lineAhead) return track(error, true, now);
       // Keep turning toward the observed branch during loss confirmation.
@@ -270,7 +263,8 @@ WheelCommand updateFollower(LineReading line, uint32_t now) {
     state.steeringActive = false;
     return {CORNER_PWM, CORNER_PWM};
   }
-  return track(error, false, now);
+  // Slow on the first side-branch observation while confirming the available exits.
+  return track(error, cornerSignature && !state.branchCooldown, now);
 }
 
 FollowerMode followerMode() { return state.mode; }

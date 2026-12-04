@@ -226,12 +226,22 @@ Thực dùng: **2 tụ 470 µF, 2 tụ 100 µF, 5 tụ 104, 5 trở 10 kΩ (R1, 
 3. Đi dây nguồn, lắp tụ đúng cực; sau đó nối tín hiệu và các nhánh điện trở theo bảng.
 4. Chỉnh buck 3,30 V trước khi cắm F411. Ngắt nguồn, cắm bo, cấp lại rồi đo tại các đầu tải.
 5. Dùng firmware khớp bảng chân này. Để DIP số 4 OFF khi khởi động; firmware phải xác nhận trạng thái OFF trước khi cho phép chạy.
-6. Bật DIP số 1 và quét đủ tám mắt qua nền/vạch trong khoảng 3 giây. PC13 nháy khi hiệu chuẩn, sáng ổn định khi đạt, nháy nhanh khi lỗi. Giữ DIP số 1 ON để duy trì chế độ sẵn sàng.
+6. Để DIP 2, 3 và 4 OFF. Bật DIP 1, di chuyển xe ngang qua vạch cho đến khi từng mắt, kể cả hai mắt ngoài, đã thấy cả nền trắng lẫn vạch đen. PC13 nháy đều trong 3 giây đầu. Sau đó nếu còn thiếu độ tương phản, LED nháy theo nhóm: đếm số lần sáng giữa hai khoảng nghỉ dài để biết mắt đầu tiên còn thiếu (1 ở ngoài cùng bên trái, 8 ở ngoài cùng bên phải theo hướng xe chạy). Tiếp tục quét chính mắt đó qua trắng và đen trong khi giữ DIP 1 ON. PC13 sáng liên tục khi cả tám mắt đạt. Nếu vẫn báo cùng một số, kiểm tra mắt và dây tín hiệu tương ứng ở bảng J1 mục 4.
 7. Bật DIP số 4 khi hiệu chuẩn đã đạt. LED ToF ngoài PB5 báo có khung đo mới; nó không thay thế kiểm tra khoảng cách. Firmware hiện tại có thể tiếp tục chạy nếu ToF mất liên lạc.
 
 Các bảng mô tả **kết nối điện theo tên chân**. Vị trí chân và khoảng cách hai hàng socket cần đối chiếu bo thực; chưa phải bản hàn theo tọa độ từng lỗ.
 
 ## 10. Đo khi chạy trên sân
+
+### Xem ADC của tám mắt khi thử phần cứng
+
+Chọn **Tools → USB support → CDC (generic 'Serial' supersede U(S)ART)**, nạp sketch rồi mở **Serial Monitor** trên cổng USB của Black Pill. Để SW2, SW3 và SW4 OFF. Dữ liệu tự in khoảng 10 dòng/giây cả khi SW1 OFF. Bật SW1 rồi lần lượt đặt từng mắt lên nền và lên vạch ở độ cao đang sử dụng.
+
+- `q1` đến `q8` là ADC thô 12 bit (0–4095), từ trái sang phải theo hướng xe chạy, tương ứng PA7 đến PA0. `span1` đến `span8` là giá trị lớn nhất trừ nhỏ nhất từ lúc bắt đầu lượt hiệu chuẩn. Ở trạng thái `OFF`, các cột span hiển thị 0. Ngưỡng đạt hiện tại là 200 cho từng mắt.
+- `ms` là thời gian từ lúc khởi động. `sw1_on=1` khi đọc được mức LOW ở PA10. `state` là OFF, CAL hoặc READY. `led_on=1` là lệnh bật PC13. Trong CAL, `missing` từ 1–8 chỉ mắt đầu tiên thiếu độ chênh, 0 khi cả tám mắt đã đủ. Trong 3 giây đầu, LED đổi trạng thái mỗi 250 ms. Khi thiếu tương phản sau đó, khoảng tắt dài giữa các nhóm nháy giúp đếm số mắt.
+- Nếu quét khi rời máy tính, giữ nguồn MCU và để SW4 OFF. Sau khi nối lại USB, gửi chữ thường `c` để đọc tối đa 128 mẫu gần nhất của quá trình hiệu chuẩn trong RAM. Gửi `s` để xem lại dữ liệu trực tiếp. Gửi `d` để đọc bản ghi chạy xe như mục dưới. Reset hoặc mất nguồn sẽ xóa lịch sử. Xem mục 2 về cấp nguồn khi nối USB.
+
+### Ghi dữ liệu chạy
 
 1. Để ghi dữ liệu, chọn **USB support → CDC (generic 'Serial' supersede U(S)ART)** khi biên dịch. Chọn phiên bản Black Pill có HSE khớp ký hiệu thạch anh trên bo. Chạy và hiệu chuẩn như mục 9.
 2. Khi gặp đoạn cần xem, tắt DIP 4 và giữ nguồn cho MCU. Mở Serial Monitor qua USB theo cách cấp nguồn đã kiểm tra ở mục 2, gửi chữ thường `d`. Mỗi lần bật chạy lại sẽ bắt đầu bản ghi mới. Mất nguồn hoặc reset sẽ xóa bản ghi.

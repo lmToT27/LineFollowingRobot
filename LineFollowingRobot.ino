@@ -8,7 +8,6 @@
 
 DipSwitch lineSwitch(LINE_SWITCH_PIN), motorSwitch(MOTOR_SWITCH_PIN);
 DipSwitch crossingSwitch(DIP_PINS[1]), finishSwitch(DIP_PINS[2]);
-enum class LineMode { Off, Calibrating, Ready, Failed };
 LineMode lineMode = LineMode::Off;
 uint32_t calibrationStartedMs;
 uint32_t followerTimeUs;
@@ -16,6 +15,15 @@ uint32_t lastFollowerTickUs;
 bool followingLastTick;
 bool runLastTick;
 bool motorOffSeen;
+
+bool calibrationLedOn(uint32_t elapsedMs) {
+  if (elapsedMs < CALIBRATION_MS) return (elapsedMs / 250) % 2 == 0;
+  // A group of 1..8 flashes identifies the first channel still missing contrast.
+  const uint32_t pulseMs = 200;
+  const uint32_t groupMs = 2 * pulseMs * missingCalibrationSensor();
+  const uint32_t phase = (elapsedMs - CALIBRATION_MS) % (groupMs + 1000);
+  return phase < groupMs && (phase / pulseMs) % 2 == 0;
+}
 
 void setup() {
   beginDrive();
@@ -43,9 +51,7 @@ void loop() {
   const bool motorOn = motorSwitch.update(ms);
   const bool teachCrossing = crossingSwitch.update(ms);
   const bool teachFinish = finishSwitch.update(ms);
-  motorOffSeen |= motorSwitch.offConfirmed(ms);
-  const bool motorAllowed = motorOffSeen && motorOn && digitalRead(MOTOR_SWITCH_PIN) == LOW;
-  if (!motorAllowed) setDriveEnabled(false);
+  const bool motorSwitchLow = digitalRead(MOTOR_SWITCH_PIN) == LOW;
 
   if (lineOn && lineMode == LineMode::Off) {
     setDriveEnabled(false);
@@ -55,16 +61,16 @@ void loop() {
   } else if (!lineOn) {
     lineMode = LineMode::Off;
   }
-  if (lineMode == LineMode::Calibrating && stepLineCalibration()) {
-    lineMode = lineCalibrationValid() ? LineMode::Ready : LineMode::Failed;
+  motorOffSeen |= motorSwitch.offConfirmed(ms);
+  if (lineMode == LineMode::Calibrating) {
+    if (motorSwitchLow) motorOffSeen = false;
+    if (stepLineCalibration()) lineMode = LineMode::Ready;
   }
+  const bool motorAllowed = motorOffSeen && motorOn && motorSwitchLow;
 
   const bool showReference = !motorOn && teachCrossing && teachFinish;
   const bool ledOn = (lineMode == LineMode::Ready && (!showReference || finishMarkReady())) ||
-                     (lineMode == LineMode::Calibrating &&
-                      ((ms - calibrationStartedMs) / 250) % 2 == 0) ||
-                     (lineMode == LineMode::Failed &&
-                      ((ms - calibrationStartedMs) / 100) % 2 == 0);
+                     (lineMode == LineMode::Calibrating && calibrationLedOn(ms - calibrationStartedMs));
   digitalWrite(CALIBRATION_LED_PIN, ledOn ? LOW : HIGH);
 
   const bool run = motorAllowed && lineMode == LineMode::Ready && !(teachCrossing && teachFinish);
@@ -99,7 +105,7 @@ void loop() {
     resetFollower();
     followingLastTick = false;
     followerTimeUs = 0;
-    if (!motorAllowed) serviceTraceDump();
+    if (!motorSwitchLow) serviceTrace(ms, lineMode, ledOn);
   }
   runLastTick = run;
 }
