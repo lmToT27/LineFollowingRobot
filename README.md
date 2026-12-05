@@ -98,6 +98,10 @@ QTR dùng nguồn **3,3 V**. L1–L8 là vị trí mắt **từ trái sang phả
 | 9 | L7 | PA1 |
 | 10 | L8 — ngoài cùng bên phải | PA0 |
 
+Firmware tạm dùng sáu mắt L1, L3–L6 và L8. Mắt L2 (D2/PA6) và L7
+(D7/PA1) được bỏ qua khi đọc và hiệu chuẩn. Cột q2 và q7 trong log luôn
+bằng 0. Các mắt còn lại giữ tọa độ vật lý theo dãy tám mắt.
+
 Với bo có chức năng như QTR-8A Pololu:
 
 - Nối hai pad **3.3V BYPASS** khi cấp 3,3 V. Không nối BYPASS khi cấp 5 V.
@@ -226,7 +230,7 @@ Thực dùng: **2 tụ 470 µF, 2 tụ 100 µF, 5 tụ 104, 5 trở 10 kΩ (R1, 
 3. Đi dây nguồn, lắp tụ đúng cực; sau đó nối tín hiệu và các nhánh điện trở theo bảng.
 4. Chỉnh buck 3,30 V trước khi cắm F411. Ngắt nguồn, cắm bo, cấp lại rồi đo tại các đầu tải.
 5. Dùng firmware khớp bảng chân này. Để DIP số 4 OFF khi khởi động; firmware phải xác nhận trạng thái OFF trước khi cho phép chạy.
-6. Bật DIP số 1 và quét đủ tám mắt qua nền/vạch trong khoảng 3 giây. PC13 nháy khi hiệu chuẩn, sáng ổn định khi đạt, nháy nhanh khi lỗi. Giữ DIP số 1 ON để duy trì chế độ sẵn sàng.
+6. Bật DIP số 1 và quét đủ sáu mắt đang dùng qua nền/vạch trong khoảng 3 giây. PC13 nháy khi hiệu chuẩn, sáng ổn định khi đạt, nháy nhanh khi lỗi. Giữ DIP số 1 ON để duy trì chế độ sẵn sàng.
 7. Bật DIP số 4 khi hiệu chuẩn đã đạt. LED ToF ngoài PB5 báo có khung đo mới; nó không thay thế kiểm tra khoảng cách. Firmware hiện tại có thể tiếp tục chạy nếu ToF mất liên lạc.
 
 Các bảng mô tả **kết nối điện theo tên chân**. Vị trí chân và khoảng cách hai hàng socket cần đối chiếu bo thực; chưa phải bản hàn theo tọa độ từng lỗ.
@@ -235,6 +239,11 @@ Các bảng mô tả **kết nối điện theo tên chân**. Vị trí chân v�
 
 1. Để ghi dữ liệu, chọn **USB support → CDC (generic 'Serial' supersede U(S)ART)** khi biên dịch. Chọn phiên bản Black Pill có HSE khớp ký hiệu thạch anh trên bo. Chạy và hiệu chuẩn như mục 9.
 2. Khi gặp đoạn cần xem, tắt DIP 4 và giữ nguồn cho MCU. Mở Serial Monitor qua USB theo cách cấp nguồn đã kiểm tra ở mục 2, gửi chữ thường `d`. Mỗi lần bật chạy lại sẽ bắt đầu bản ghi mới. Mất nguồn hoặc reset sẽ xóa bản ghi.
+
+Để xem ADC thô 12 bit của QTR, chọn **Newline** trong Serial Monitor và gửi
+`sensor`. Code in giá trị D1, D3–D6 và D8 mỗi 100 ms. Gửi lại `sensor` để
+dừng, hoặc gửi `d` khi DIP 4 OFF để chuyển sang tải log. Có thể đọc ADC
+ngay cả khi chưa hiệu chuẩn, với DIP 4 OFF.
 3. CSV giữ 2048 lần đọc QTR gần nhất. `us` là thời điểm vừa đọc xong theo đồng hồ micro giây 32 bit. Lấy hiệu hai dòng liền nhau để biết chu kỳ thực. Thời gian tạm dừng vì ToF cũng tạo khoảng trống trong bản ghi. `q1` đến `q8` là độ đen đã hiệu chuẩn từ trái sang phải, theo thang 0–255. `mode` lần lượt là 0 chờ line giữa, 1 bám line, 2 kiểm tra nhánh phía trước, 3 vừa mất line, 4 quay tìm lại, 5 dừng khi bộ nhớ đường đi đầy hoặc các lối quan sát được không khớp với ngã rẽ đã lưu, 6 nhận mẫu học hoặc nhận đích. Ở trạng thái 5/6 xe giữ lệnh dừng và bản ghi được giữ lại đến lượt chạy kế tiếp. Hai cột PWM là lệnh có dấu sau bước giới hạn của driver.
 4. Để so sánh tốc độ, quay video từ trên cao, ghi thời gian từ Start đến Meta, vị trí mất vạch và điện áp pin của mỗi lượt. So các lượt trên cùng mặt sân và cùng luật giao cắt. Để đo vận tốc trên đoạn thẳng, dùng khoảng cách thực giữa hai mốc chia cho thời gian cùng một điểm trên thân xe đi qua hai mốc.
 

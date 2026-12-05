@@ -16,6 +16,28 @@ Sample samples[capacity];
 unsigned next, count, remaining, cursor;
 bool headerPending;
 const char header[] = "us,q1,q2,q3,q4,q5,q6,q7,q8,mode,pwm_left,pwm_right\r\n";
+constexpr char sensorCommand[] = "sensor";
+constexpr uint32_t sensorPeriodMs = 100;
+uint8_t commandMatched;
+bool commandInvalid, sensorStreaming;
+uint32_t lastSensorMs;
+char sensorRow[96];
+size_t sensorLength, sensorOffset;
+
+void queueSensorRow() {
+  uint16_t raw[SENSOR_COUNT];
+  readRawLineSensors(raw);
+  // The row contains at most eight labels and eight 12-bit ADC values.
+  sensorLength = snprintf(sensorRow, sizeof(sensorRow), "sensor");
+  for (int i = 0; i < SENSOR_COUNT; ++i) {
+    if (SENSOR_ENABLED[i]) {
+      sensorLength += snprintf(sensorRow + sensorLength, sizeof(sensorRow) - sensorLength,
+                               " D%d=%u", i + 1, unsigned(raw[i]));
+    }
+  }
+  sensorRow[sensorLength++] = '\r';
+  sensorRow[sensorLength++] = '\n';
+}
 }
 
 void beginTrace() { SerialUSB.begin(); }
@@ -37,12 +59,51 @@ void recordTrace(uint32_t sampleUs, FollowerMode mode, WheelCommand applied) {
   if (count < capacity) ++count;
 }
 
-void serviceTraceDump() {
-  if (SerialUSB.available() && SerialUSB.read() == 'd') {
-    cursor = (next + capacity - count) % capacity;
-    remaining = count;
-    headerPending = true;
+void serviceTraceSerial(uint32_t nowMs, bool allowDump) {
+  if (!SerialUSB.dtr()) {
+    commandMatched = 0;
+    commandInvalid = sensorStreaming = false;
+    sensorLength = sensorOffset = 0;
+    return;
   }
+  for (unsigned i = 0; i < sizeof(sensorCommand) + 1 && SerialUSB.available(); ++i) {
+    const int ch = SerialUSB.read();
+    if (ch == '\n' || ch == '\r') {
+      if (!commandInvalid && commandMatched == sizeof(sensorCommand) - 1) {
+        sensorStreaming = !sensorStreaming;
+        if (sensorStreaming) {
+          lastSensorMs = nowMs - sensorPeriodMs;
+          remaining = 0;
+          headerPending = false;
+        }
+      }
+      commandMatched = 0;
+      commandInvalid = false;
+    } else if (ch == 'd' && commandMatched == 0 && !commandInvalid && allowDump) {
+      sensorStreaming = false;
+      cursor = (next + capacity - count) % capacity;
+      remaining = count;
+      headerPending = true;
+    } else if (commandMatched < sizeof(sensorCommand) - 1 && ch == sensorCommand[commandMatched]) {
+      ++commandMatched;
+    } else {
+      commandInvalid = true;
+    }
+  }
+
+  const int room = SerialUSB.availableForWrite();
+  if (room <= 0) return;
+  if (sensorOffset == sensorLength && sensorStreaming && nowMs - lastSensorMs >= sensorPeriodMs) {
+    sensorOffset = 0;
+    queueSensorRow();
+    lastSensorMs = nowMs;
+  }
+  if (sensorOffset < sensorLength) {
+    const size_t bytes = min(sensorLength - sensorOffset, size_t(room));
+    sensorOffset += SerialUSB.write(reinterpret_cast<const uint8_t *>(sensorRow + sensorOffset), bytes);
+    return;
+  }
+  if (!allowDump) return;
   if (headerPending) {
     if (SerialUSB.availableForWrite() < int(sizeof(header) - 1)) return;
     SerialUSB.print(header);

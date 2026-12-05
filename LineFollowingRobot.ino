@@ -27,6 +27,7 @@ void setup() {
   pinMode(CALIBRATION_LED_PIN, OUTPUT);
   digitalWrite(CALIBRATION_LED_PIN, HIGH);
   analogReadResolution(12);
+  beginLineSensors();
   analogWriteResolution(8);
   beginTrace();
 }
@@ -99,7 +100,7 @@ void loop() {
     resetFollower();
     followingLastTick = false;
     followerTimeUs = 0;
-    if (!motorAllowed) serviceTraceDump();
   }
   runLastTick = run;
+  serviceTraceSerial(ms, !motorAllowed);
 }

@@ -4,6 +4,8 @@
 // Line sensor pins ordered from the robot's left to its right.
 constexpr int SENSOR_PINS[] = {PA7, PA6, PA5, PA4, PA3, PA2, PA1, PA0};
 constexpr int SENSOR_COUNT = sizeof(SENSOR_PINS) / sizeof(SENSOR_PINS[0]);
+// Keep the physical D1..D8 indices. D2 and D7 are temporarily disabled.
+constexpr bool SENSOR_ENABLED[SENSOR_COUNT] = {true, false, true, true, true, true, false, true};
 
 // Perfboard wiring: each DIP switch connects its GPIO to GND when ON.// SW2/SW3 select sample collection when a motor run begins.
 constexpr int DIP_PINS[] = {PA10, PB0, PB8, PB9};
@@ -34,8 +36,8 @@ constexpr float LINE_PEAK = 0.55f;
 
 // Limit average drive voltage for 6 V motors on a fully charged 2S pack (8.4 V).
 constexpr int MAX_PWM = 255L * 6000 / 8400;
-constexpr int STRAIGHT_PWM = 145;
-constexpr int CORNER_PWM = 85;
+constexpr int STRAIGHT_PWM = 120;
+constexpr int CORNER_PWM = 90;
 constexpr int PWM_STEP = 12;
 
 // Adaptive PID steering parameters.

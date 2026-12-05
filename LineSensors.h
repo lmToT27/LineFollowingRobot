@@ -11,6 +11,8 @@ struct LineReading {
   bool outerRight;
 };
 
+void beginLineSensors();
+void readRawLineSensors(uint16_t raw[]);
 void startLineCalibration();
 bool stepLineCalibration();
 LineReading readLine(uint8_t *strengths = nullptr);

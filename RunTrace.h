@@ -8,11 +8,11 @@ void beginTrace();
 void startTrace();
 uint8_t *traceStrengths();
 void recordTrace(uint32_t sampleUs, FollowerMode mode, WheelCommand applied);
-void serviceTraceDump();
+void serviceTraceSerial(uint32_t nowMs, bool allowDump);
 #else
 inline void beginTrace() {}
 inline void startTrace() {}
 inline uint8_t *traceStrengths() { return nullptr; }
 inline void recordTrace(uint32_t, FollowerMode, WheelCommand) {}
-inline void serviceTraceDump() {}
+inline void serviceTraceSerial(uint32_t, bool) {}
 #endif
